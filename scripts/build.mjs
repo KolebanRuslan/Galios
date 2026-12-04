@@ -1,0 +1,58 @@
+import { build } from 'vite';
+import { readFileSync, writeFileSync, statSync, copyFileSync, mkdirSync, existsSync } from 'fs';
+import { gzip } from 'zlib';
+import { promisify } from 'util';
+
+const gzipAsync = promisify(gzip);
+
+async function buildProduction() {
+  console.log('🔨 Building production...\n');
+  
+  // Run Vite build
+  await build();
+  
+  console.log('\n📦 Processing output files...');
+  
+  // Create public directory if it doesn't exist
+  if (!existsSync('public')) {
+    mkdirSync('public');
+  }
+  
+  // Read main.js
+  const jsContent = readFileSync('dist/main.js');
+  const originalSize = jsContent.length;
+  
+  // Compress with gzip at maximum level
+  console.log('  Compressing main.js with gzip...');
+  const compressed = await gzipAsync(jsContent, { level: 9 });
+  const compressedSize = compressed.length;
+  
+  // Copy files to public/
+  console.log('  Copying files to public/...');
+  writeFileSync('public/main.js', compressed);
+  copyFileSync('dist/index.html', 'public/index.html');
+  copyFileSync('dist/main.css', 'public/main.css');
+  copyFileSync('dist/device.png', 'public/device.png');
+  
+  // Get file sizes
+  const htmlSize = statSync('public/index.html').size;
+  const cssSize = statSync('public/main.css').size;
+  const devicePngExists = existsSync('public/device.png');
+  const devicePngSize = devicePngExists ? statSync('public/device.png').size : 0;
+  
+  console.log('\n✅ Build complete!\n');
+  console.log('Production files in public/:');
+  console.log(`  - index.html       ${(htmlSize / 1024).toFixed(2)} KB`);
+  console.log(`  - main.css         ${(cssSize / 1024).toFixed(2)} KB`);
+  console.log(`  - main.js          ${(compressedSize / 1024).toFixed(2)} KB (gzipped)`);
+  console.log(`                     ${(originalSize / 1024).toFixed(2)} KB (uncompressed)`);
+  if (devicePngExists) {
+    console.log(`  - device.png       ${(devicePngSize / 1024).toFixed(2)} KB`);
+  } else {
+    console.log(`  - device.png       ⚠️  MISSING`);
+  }
+  console.log(`\nCompression ratio: ${((1 - compressedSize / originalSize) * 100).toFixed(1)}%`);
+  console.log(`\n📊 Total output: ${((htmlSize + cssSize + compressedSize + devicePngSize) / 1024).toFixed(2)} KB`);
+}
+
+buildProduction().catch(console.error);

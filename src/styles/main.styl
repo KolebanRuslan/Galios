@@ -1,0 +1,783 @@
+// Главный файл стилей
+@import 'variables'
+@import 'mixins'
+
+// Глобальные стили
+*
+  box-sizing border-box
+
+html, body
+  margin 0
+  padding 0
+  height 100%
+  font-family $font-family
+  font-size $font-size-base
+  color $gray-900
+  background-color $gray-100
+
+#root
+  height 100%
+
+// App layout
+.app
+  display flex
+  flex-direction column
+  height 100%
+
+.app-enter
+  animation app-appear 0.36s ease-out both
+
+@keyframes app-appear
+  from
+    opacity 0
+    transform translateY(10px)
+  to
+    opacity 1
+    transform translateY(0)
+
+.app-loading
+  flex-center()
+  height 100%
+  font-size $font-size-lg
+
+.spinner
+  animation spin 1s linear infinite
+
+@keyframes spin
+  from
+    transform rotate(0deg)
+  to
+    transform rotate(360deg)
+
+// Main content layout
+.main-content
+  display flex
+  flex 1
+  overflow hidden
+
+.content
+  flex 1
+  padding $spacing-lg
+  overflow-y auto
+  background white
+
+// Login Screen
+.login-screen
+  flex-center()
+  height 100%
+  background linear-gradient(135deg, $primary-color, $primary-dark)
+  animation auth-screen-appear 0.45s ease-out both
+  &.is-leaving
+    pointer-events none
+    animation auth-screen-leave 0.32s ease-in both
+
+@keyframes auth-screen-appear
+  from
+    opacity 0
+  to
+    opacity 1
+
+@keyframes auth-screen-leave
+  from
+    opacity 1
+  to
+    opacity 0
+
+.login-container
+  background white
+  padding $spacing-xl
+  border-radius 8px
+  box-shadow 0 4px 6px rgba(0, 0, 0, 0.1)
+  width 400px
+  max-width 90%
+  animation auth-card-appear 0.5s 0.08s cubic-bezier(.2, .8, .2, 1) both
+
+.is-leaving .login-container
+  animation auth-card-leave 0.28s ease-in both
+
+@keyframes auth-card-appear
+  from
+    opacity 0
+    transform translateY(22px) scale(0.97)
+  to
+    opacity 1
+    transform translateY(0) scale(1)
+
+@keyframes auth-card-leave
+  from
+    opacity 1
+    transform translateY(0) scale(1)
+  to
+    opacity 0
+    transform translateY(-12px) scale(0.98)
+
+.login-header
+  text-align center
+  margin-bottom $spacing-lg
+  h1
+    margin 0 0 $spacing-sm
+    color $gray-900
+  p
+    margin 0
+    color $gray-600
+
+.login-form
+  .form-group
+    margin-bottom $spacing-md
+    label
+      display block
+      margin-bottom $spacing-xs
+      font-weight 500
+      color $gray-700
+    input
+      width 100%
+      padding $spacing-sm
+      border 1px solid $gray-300
+      border-radius 4px
+      font-size $font-size-base
+      &:focus
+        outline none
+        border-color $primary-color
+      &:disabled
+        background $gray-100
+        cursor not-allowed
+
+.error-message
+  color $danger-color
+  background lighten($danger-color, 90%)
+  padding $spacing-sm
+  border-radius 4px
+  margin-bottom $spacing-md
+  font-size $font-size-sm
+
+.login-button
+  width 100%
+  padding $spacing-md
+  background $primary-color
+  color white
+  border none
+  border-radius 4px
+  font-size $font-size-base
+  font-weight 500
+  cursor pointer
+  transition background 0.2s
+  &:hover:not(:disabled)
+    background $primary-dark
+  &:disabled
+    opacity 0.6
+    cursor not-allowed
+
+// Header
+.app-header
+  display flex
+  justify-content space-between
+  align-items center
+  padding $spacing-md $spacing-lg
+  background white
+  border-bottom 1px solid $gray-300
+  box-shadow 0 2px 4px rgba(0, 0, 0, 0.05)
+
+.header-left
+  display flex
+  align-items center
+  gap $spacing-md
+
+.device-logo
+  img
+    height 40px
+    width auto
+
+.device-info
+  h1
+    margin 0
+    font-size $font-size-xl
+    color $gray-900
+  .device-name
+    display inline-block
+    margin-left $spacing-md
+    padding-left $spacing-md
+    border-left 1px solid $gray-300
+    color $gray-600
+    font-size 16px
+    line-height 22px
+    font-weight normal
+    vertical-align middle
+  .device-model
+    font-size $font-size-sm
+    color $gray-600
+
+.header-right
+  display flex
+  align-items center
+  gap $spacing-md
+
+.connection-status
+  padding $spacing-xs $spacing-sm
+  border-radius $border-radius
+  font-size $font-size-sm
+  font-weight 600
+  &.is-connected
+    background lighten($success-color, 85%)
+    color $success-color
+  &.is-disconnected
+    background lighten($danger-color, 85%)
+    color $danger-color
+
+.connection-indicator
+  display flex
+  align-items center
+  padding-left $spacing-md
+  border-left 1px solid $gray-300
+
+.user-info
+  text-align right
+  .user-name
+    display block
+    font-weight 500
+    color $gray-900
+  .user-role
+    display block
+    font-size $font-size-sm
+    color $gray-600
+
+.logout-button
+  padding $spacing-sm $spacing-md
+  background $danger-color
+  color white
+  border none
+  border-radius 4px
+  cursor pointer
+  transition background 0.2s
+  &:hover
+    background darken($danger-color, 10%)
+
+.session-timer
+  color $gray-600
+  font-size $font-size-sm
+  font-variant-numeric tabular-nums
+  white-space nowrap
+
+// Sidebar
+.app-sidebar
+  width $sidebar-width
+  flex 0 0 $sidebar-width
+  background $gray-800
+  color white
+  overflow-y auto
+
+.sidebar-device
+  display flex
+  justify-content center
+  padding $spacing-xl $spacing-lg $spacing-lg
+  border-bottom 1px solid rgba(255, 255, 255, 0.12)
+
+.device-preview-button
+  display flex
+  align-items center
+  justify-content center
+  min-width 132px
+  min-height 132px
+  padding $spacing-md
+  background rgba(255, 255, 255, 0.06)
+  border 1px solid rgba(255, 255, 255, 0.16)
+  border-radius $border-radius-lg
+  cursor pointer
+  transition background $transition-fast, border-color $transition-fast
+  &:hover,
+  &:focus-visible
+    background rgba(255, 255, 255, 0.12)
+    border-color rgba(255, 255, 255, 0.45)
+  &:focus-visible
+    outline 2px solid white
+    outline-offset 3px
+  img
+    display block
+    width 270px
+    height auto
+
+.device-image-modal
+  position fixed
+  z-index 10
+  inset 0
+  display flex
+  align-items center
+  justify-content center
+  padding $spacing-lg
+  background rgba(0, 0, 0, 0.72)
+  animation auth-screen-appear $transition-fast both
+
+.device-image-modal__content
+  position relative
+  display flex
+  align-items center
+  justify-content center
+  min-width 72px
+  min-height 72px
+  padding $spacing-xl
+  background white
+  border-radius $border-radius-lg
+  box-shadow $shadow-lg
+  img
+    display block
+    width auto
+    height auto
+    max-width calc(100vw - 96px)
+    max-height calc(100vh - 96px)
+
+.modal-close-button
+  position absolute
+  top $spacing-sm
+  right $spacing-sm
+  display flex
+  align-items center
+  justify-content center
+  width 28px
+  height 28px
+  padding 0
+  color $gray-800
+  background $gray-100
+  border 0
+  border-radius 50%
+  font-size 24px
+  line-height 1
+  cursor pointer
+  &:hover,
+  &:focus-visible
+    background $gray-200
+  &:focus-visible
+    outline 2px solid $primary-color
+
+.sidebar-nav
+  padding $spacing-md 0
+
+.menu-list
+  list-style none
+  margin 0
+  padding 0
+
+.menu-item
+  margin-bottom $spacing-xs
+
+.menu-button
+  width 100%
+  display flex
+  align-items center
+  gap $spacing-sm
+  padding $spacing-md $spacing-lg
+  background transparent
+  color white
+  border none
+  text-align left
+  cursor pointer
+  transition background 0.2s
+  &:hover
+    background rgba(255, 255, 255, 0.1)
+  .menu-item.active &
+    background $primary-color
+    font-weight 500
+
+.menu-icon
+  font-size $font-size-lg
+
+// Footer
+.app-footer
+  padding $spacing-md $spacing-lg
+  background $gray-800
+  color white
+  border-top 1px solid $gray-700
+
+.footer-content
+  display flex
+  justify-content space-between
+  align-items center
+  font-size $font-size-sm
+
+// Section styles
+.section-container
+  padding $spacing-lg
+
+.section-loading
+  flex-center()
+  padding $spacing-xl
+  color $gray-600
+
+.section-error
+  text-align center
+  padding $spacing-xl
+  h2
+    color $danger-color
+
+.section-placeholder
+  max-width 680px
+  padding $spacing-xl
+  background $gray-100
+  border 1px solid $gray-300
+  border-radius $border-radius-lg
+  h2
+    margin 0 0 $spacing-sm
+    color $gray-900
+  p
+    margin 0
+    color $gray-600
+
+// Common section styles
+.dashboard-section,
+.ports-section,
+.network-section,
+.security-section,
+.system-section,
+.logs-section,
+.diagnostics-section,
+.users-section,
+.settings-section,
+.backup-section,
+.update-section
+  h2
+    margin 0 0 $spacing-lg
+    color $gray-900
+
+.statistics-menu
+  margin-top $spacing-lg
+  border-bottom 1px solid $gray-300
+  ul
+    display flex
+    flex-wrap wrap
+    gap $spacing-xs
+    margin 0
+    padding 0
+    list-style none
+  button
+    padding $spacing-sm $spacing-md
+    background transparent
+    border none
+    border-bottom 2px solid transparent
+    color $gray-600
+    cursor pointer
+    font-size $font-size-base
+    &:hover,
+    &:focus-visible
+      color $primary-color
+    &.is-active
+      border-bottom-color $primary-color
+      color $primary-color
+      font-weight 600
+    &:focus-visible
+      outline 2px solid $primary-color
+      outline-offset -2px
+
+// Tables
+table
+  width 100%
+  border-collapse collapse
+  background white
+  thead
+    background $gray-100
+    th
+      padding $spacing-sm $spacing-md
+      text-align left
+      font-weight 500
+      color $gray-700
+      border-bottom 2px solid $gray-300
+  tbody
+    tr
+      border-bottom 1px solid $gray-200
+      &:hover
+        background $gray-50
+    td
+      padding $spacing-sm $spacing-md
+      color $gray-800
+
+// Status badges
+.status-badge
+  display inline-block
+  padding 2px 8px
+  border-radius 12px
+  font-size $font-size-xs
+  font-weight 500
+  &.status-up,
+  &.status-active,
+  &.status-pass
+    background lighten($success-color, 85%)
+    color $success-color
+  &.status-down,
+  &.status-inactive,
+  &.status-fail
+    background lighten($danger-color, 85%)
+    color $danger-color
+  &.status-warning
+    background lighten($warning-color, 80%)
+    color $warning-color
+
+// Buttons
+.btn-primary,
+.btn-secondary,
+.btn-warning,
+.btn-danger,
+.btn-small
+  padding $spacing-sm $spacing-md
+  border none
+  border-radius 4px
+  font-size $font-size-base
+  cursor pointer
+  transition all 0.2s
+  &:disabled
+    opacity 0.6
+    cursor not-allowed
+
+.btn-primary
+  background $primary-color
+  color white
+  &:hover:not(:disabled)
+    background $primary-dark
+
+.btn-secondary
+  background $gray-600
+  color white
+  &:hover:not(:disabled)
+    background $gray-700
+
+.btn-warning
+  background $warning-color
+  color white
+  &:hover:not(:disabled)
+    background darken($warning-color, 10%)
+
+.btn-danger
+  background $danger-color
+  color white
+  &:hover:not(:disabled)
+    background darken($danger-color, 10%)
+
+.btn-small
+  padding $spacing-xs $spacing-sm
+  font-size $font-size-sm
+  margin-right $spacing-xs
+
+.section-heading
+  display flex
+  align-items flex-start
+  justify-content space-between
+  gap $spacing-md
+  margin-bottom $spacing-lg
+  h2
+    margin-bottom $spacing-xs
+  p
+    margin 0
+    color $gray-600
+
+.operation-message
+  margin-bottom $spacing-md
+  padding $spacing-sm $spacing-md
+  border-radius $border-radius
+  &.success
+    color darken($success-color, 25%)
+    background lighten($success-color, 85%)
+  &.error
+    color darken($danger-color, 15%)
+    background lighten($danger-color, 85%)
+
+.users-layout
+  display grid
+  grid-template-columns minmax(0, 1fr) minmax(260px, 340px)
+  gap $spacing-lg
+  align-items start
+
+.users-table
+  overflow-x auto
+  border 1px solid $gray-300
+  border-radius $border-radius
+  table
+    min-width 620px
+  tbody tr
+    cursor pointer
+    &.is-admin td:first-child
+      font-weight 600
+      color $primary-dark
+    &.is-selected
+      background lighten($primary-color, 92%)
+    &:focus-visible
+      outline 2px solid $primary-color
+      outline-offset -2px
+
+.privilege-badge
+  display inline-block
+  padding 2px 8px
+  border-radius 12px
+  color $gray-700
+  background $gray-200
+  font-size $font-size-xs
+  font-weight 500
+  &.is-admin
+    color darken($primary-color, 20%)
+    background lighten($primary-color, 82%)
+
+.account-actions
+  white-space nowrap
+  .btn-small:last-child
+    margin-right 0
+
+.account-editor,
+.browser-status-panel
+  padding $spacing-lg
+  background $gray-100
+  border 1px solid $gray-300
+  border-radius $border-radius-lg
+  h3
+    margin 0 0 $spacing-sm
+    color $gray-900
+
+.checkbox-label
+  display flex
+  align-items center
+  gap $spacing-xs
+  margin-bottom $spacing-md
+  color $gray-700
+  font-weight 500
+
+.editor-actions
+  display flex
+  flex-wrap wrap
+  gap $spacing-sm
+  .btn-small
+    margin-right 0
+
+.browser-status-panel
+  display grid
+  grid-template-columns minmax(180px, 1fr) minmax(240px, 2fr) auto
+  gap $spacing-md
+  align-items center
+  margin-top $spacing-lg
+  p
+    margin 0
+    color $gray-600
+  textarea
+    width 100%
+    resize vertical
+    padding $spacing-sm
+    border 1px solid $gray-300
+    border-radius $border-radius
+    font inherit
+    &:focus
+      outline none
+      border-color $primary-color
+
+@media (max-width: 1100px)
+  .users-layout,
+  .browser-status-panel
+    grid-template-columns 1fr
+  .browser-status-panel
+    align-items stretch
+
+@media (max-width: 700px)
+  .section-heading
+    flex-direction column
+    align-items stretch
+
+// Forms
+.form-group
+  margin-bottom $spacing-md
+  label
+    display block
+    margin-bottom $spacing-xs
+    font-weight 500
+    color $gray-700
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  select
+    width 100%
+    padding $spacing-sm
+    border 1px solid $gray-300
+    border-radius 4px
+    font-size $font-size-base
+    &:focus
+      outline none
+      border-color $primary-color
+    &:disabled,
+    &[readonly]
+      background $gray-100
+  input[type="checkbox"]
+    margin-right $spacing-xs
+
+// Content cards
+.security-content,
+.system-actions,
+.diagnostics-controls,
+.users-controls,
+.backup-controls,
+.update-controls,
+.logs-controls
+  margin-bottom $spacing-lg
+
+.security-card,
+.info-group
+  background white
+  padding $spacing-md
+  border 1px solid $gray-300
+  border-radius 4px
+  margin-bottom $spacing-md
+  h3
+    margin 0 0 $spacing-sm
+    color $gray-900
+
+// Definition lists
+dl
+  display grid
+  grid-template-columns auto 1fr
+  gap $spacing-xs $spacing-md
+  dt
+    font-weight 500
+    color $gray-700
+  dd
+    margin 0
+    color $gray-900
+
+// Log specific
+.logs-container
+  background white
+  border 1px solid $gray-300
+  border-radius 4px
+  overflow-x auto
+
+.logs-table
+  tbody tr
+    &.log-error
+      background lighten($danger-color, 95%)
+    &.log-warning
+      background lighten($warning-color, 95%)
+
+.level-badge
+  display inline-block
+  padding 2px 8px
+  border-radius 12px
+  font-size $font-size-xs
+  font-weight 500
+  &.level-error
+    background lighten($danger-color, 85%)
+    color $danger-color
+  &.level-warning
+    background lighten($warning-color, 80%)
+    color $warning-color
+  &.level-info
+    background lighten($info-color, 85%)
+    color $info-color
+
+// Update specific
+.update-info
+  background white
+  padding $spacing-lg
+  border 1px solid $gray-300
+  border-radius 4px
+  margin-top $spacing-lg
+
+.update-status
+  color $success-color
+  font-weight 500
+
+.update-notes
+  margin $spacing-md 0
+  padding $spacing-md
+  background $gray-50
+  border-left 3px solid $primary-color
+  h4
+    margin 0 0 $spacing-sm

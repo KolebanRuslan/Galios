@@ -1,0 +1,42 @@
+// Миксины Stylus
+
+// Flexbox центрирование
+flex-center()
+  display flex
+  align-items center
+  justify-content center
+
+// Flexbox между элементами
+flex-between()
+  display flex
+  align-items center
+  justify-content space-between
+
+// Обрезка текста
+text-ellipsis()
+  overflow hidden
+  text-overflow ellipsis
+  white-space nowrap
+
+// Сброс списка
+reset-list()
+  margin 0
+  padding 0
+  list-style none
+
+// Сброс кнопки
+reset-button()
+  margin 0
+  padding 0
+  border none
+  background none
+  cursor pointer
+  font inherit
+  color inherit
+
+// Карточка с тенью
+card()
+  background white
+  border-radius $border-radius
+  box-shadow $shadow-md
+  padding $spacing-md

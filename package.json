@@ -1,0 +1,41 @@
+{
+  "name": "galios",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build.mjs",
+    "preview": "vite preview",
+    "mock": "node src/mock/server.js",
+    "dev:all": "start /B npm run mock && npm run dev"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "stylus": "^0.62.0",
+    "terser": "^5.51.4",
+    "vite": "^5.0.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KolebanRuslan/Galios.git"
+  },
+  "keywords": [
+    "device-management",
+    "react",
+    "vite"
+  ],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/KolebanRuslan/Galios/issues"
+  },
+  "homepage": "https://github.com/KolebanRuslan/Galios#readme",
+  "description": "Single-page device management application"
+}

@@ -1,0 +1,93 @@
+// API service layer
+const API_BASE = import.meta.env.DEV 
+  ? import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'
+  : ''; // Production - относительные пути
+
+const request = async (endpoint, options = {}) => {
+  const url = `${API_BASE}${endpoint}`;
+  
+  try {
+    const response = await fetch(url, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+      ...options,
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error(`API Error [${endpoint}]:`, error);
+    throw error;
+  }
+};
+
+export const api = {
+  // Авторизация
+  login: (credentials) => request('/login', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+  }),
+  logout: () => request('/logout', { method: 'POST' }),
+
+  // Базовые методы для API-разделов
+  get: (endpoint) => request(endpoint),
+  post: (endpoint, data) => request(endpoint, {
+    method: 'POST',
+    body: data === undefined ? undefined : JSON.stringify(data),
+  }),
+  checkConnection: async () => {
+    try {
+      const response = await fetch(`${API_BASE}/get-version`);
+      return response.status === 200;
+    } catch {
+      return false;
+    }
+  },
+
+  // Информация об устройстве
+  getDeviceInfo: async () => {
+    const [version, firmware, network] = await Promise.all([
+      request('/get-version'),
+      request('/get-firmware-date'),
+      request('/get-net'),
+    ]);
+    const serialNumber = String(firmware['serial-number'] || '')
+      .match(/S\/N:\s*(.*)$/i)?.[1]
+      ?.trim() || '';
+    const name = String(network.name || '').trim();
+
+    return {
+      version: version.version || '',
+      name: name.toLowerCase() === 'noname' ? '' : name,
+      serialNumber,
+      firmwareVersion: firmware['firmware-date'] || '',
+      type: 'DeviceTypeA',
+    };
+  },
+
+  // Порты
+  getPorts: () => request('/ports'),
+  updatePort: (portId, config) => request(`/ports/${portId}`, {
+    method: 'PUT',
+    body: JSON.stringify(config),
+  }),
+
+  // Настройки сети
+  getNetworkSettings: () => request('/network'),
+  updateNetworkSettings: (settings) => request('/network', {
+    method: 'PUT',
+    body: JSON.stringify(settings),
+  }),
+
+  // Общие настройки
+  getSettings: () => request('/settings'),
+  updateSettings: (settings) => request('/settings', {
+    method: 'PUT',
+    body: JSON.stringify(settings),
+  }),
+};

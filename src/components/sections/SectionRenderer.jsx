@@ -1,0 +1,54 @@
+import Dashboard from './Dashboard';
+import Ports from './Ports';
+import Network from './Network';
+import Users from './Users';
+
+const sectionComponents = {
+  statistics: Dashboard,
+  network: Network,
+  'network-ports': Ports,
+  users: Users,
+};
+
+const sectionTitles = {
+  switches: 'Свитчи',
+  'poe-monitor': 'POE (PSE) и монитор устройства',
+  'redundancy-stp': 'Кольца/Резервирование/STP',
+  'sensors-signals': 'Датчики/Сигналы',
+  power: 'Питание',
+  service: 'Сервис',
+};
+
+function SectionRenderer({ sectionId, deviceInfo, user }) {
+  const SectionComponent = sectionComponents[sectionId];
+
+  if (sectionTitles[sectionId]) {
+    return (
+      <div className="section-container">
+        <div className="section-placeholder">
+          <h2>{sectionTitles[sectionId]}</h2>
+          <p>Раздел будет доступен в следующем этапе разработки.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!SectionComponent) {
+    return (
+      <div className="section-container">
+        <div className="section-error">
+          <h2>Раздел не найден</h2>
+          <p>Раздел «{sectionId}» не существует.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="section-container">
+      <SectionComponent deviceInfo={deviceInfo} user={user} />
+    </div>
+  );
+}
+
+export default SectionRenderer;
