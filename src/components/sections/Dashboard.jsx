@@ -47,18 +47,23 @@ const buildLinePath = (samples, rateKey, maximum) => {
 };
 
 function PortTrafficCard({ port, expanded = false, onOpen, onClose }) {
+  const incomingLoading = `${Number(port.incomingPercent.toFixed(2))}%`;
+  const outgoingLoading = `${Number(port.outgoingPercent.toFixed(2))}%`;
+
   return (
     <article className="port-traffic-chart__port">
       <p className="port-traffic-chart__maximum">Макс.: {formatBitRate(port.maximumRate)}</p>
-      <div className="port-traffic-chart__bars" aria-label={`${port.name}: входящая ${formatBitRate(port.incomingRate)}, исходящая ${formatBitRate(port.outgoingRate)}`}>
+      <div className="port-traffic-chart__bars" aria-label={`${port.name}: входящая ${formatBitRate(port.incomingRate)}, загрузка ${incomingLoading}; исходящая ${formatBitRate(port.outgoingRate)}, загрузка ${outgoingLoading}`}>
         <div className="port-traffic-chart__bar-column">
           <span className="port-traffic-chart__value">{formatBitRate(port.incomingRate)}</span>
+          <span className="port-traffic-chart__loading">{incomingLoading}</span>
           <span className="port-traffic-chart__track">
             <span className="port-traffic-chart__bar is-incoming" style={{ height: `${port.incomingPercent}%` }} />
           </span>
         </div>
         <div className="port-traffic-chart__bar-column">
           <span className="port-traffic-chart__value">{formatBitRate(port.outgoingRate)}</span>
+          <span className="port-traffic-chart__loading">{outgoingLoading}</span>
           <span className="port-traffic-chart__track">
             <span className="port-traffic-chart__bar is-outgoing" style={{ height: `${port.outgoingPercent}%` }} />
           </span>

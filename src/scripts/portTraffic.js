@@ -5,12 +5,39 @@ const toNonNegativeNumber = (value) => {
 
 const FAST_ETHERNET_MAXIMUM = 100_000_000;
 const GIGABIT_ETHERNET_MAXIMUM = 1_000_000_000;
+const PORT_RATE_TIERS = [10_000_000, FAST_ETHERNET_MAXIMUM, GIGABIT_ETHERNET_MAXIMUM];
 
 export const getPortMaximumRate = (portName) => (
   String(portName || '').trim().toLowerCase().startsWith('fe')
     ? FAST_ETHERNET_MAXIMUM
     : GIGABIT_ETHERNET_MAXIMUM
 );
+
+const getMaximumRateEstimate = (rate, loading) => {
+  const normalizedRate = toNonNegativeNumber(rate);
+  const normalizedLoading = Number(loading);
+  return normalizedRate && Number.isFinite(normalizedLoading) && normalizedLoading > 0
+    ? (normalizedRate * 100) / normalizedLoading
+    : 0;
+};
+
+const getClosestRateTier = (maximumRate) => PORT_RATE_TIERS.reduce((closestTier, tier) => (
+  Math.abs(Math.log(maximumRate / tier)) < Math.abs(Math.log(maximumRate / closestTier))
+    ? tier
+    : closestTier
+), PORT_RATE_TIERS[0]);
+
+export const getEstimatedPortMaximumRate = (portName, incomingRate, incomingLoading, outgoingRate, outgoingLoading) => {
+  const estimates = [
+    getMaximumRateEstimate(incomingRate, incomingLoading),
+    getMaximumRateEstimate(outgoingRate, outgoingLoading),
+  ].filter(Boolean);
+
+  if (!estimates.length) return getPortMaximumRate(portName);
+
+  const averageEstimate = estimates.reduce((total, estimate) => total + estimate, 0) / estimates.length;
+  return getClosestRateTier(averageEstimate);
+};
 
 export const calculateLoadPercent = (rate, maximum) => {
   const normalizedMaximum = toNonNegativeNumber(maximum);
@@ -55,7 +82,13 @@ export const normalizePortTraffic = (response) => (
           name: port.port,
           incomingRate,
           outgoingRate,
-          maximumRate: getPortMaximumRate(port.port),
+          maximumRate: getEstimatedPortMaximumRate(
+            port.port,
+            incomingRate,
+            port['loading-in'],
+            outgoingRate,
+            port['loading-out'],
+          ),
           incomingPercent: getLoadPercent(port['loading-in'], incomingRate, incomingMaximum),
           outgoingPercent: getLoadPercent(port['loading-out'], outgoingRate, outgoingMaximum),
         };

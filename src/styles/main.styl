@@ -669,10 +669,9 @@ html, body
 
 .port-traffic-chart__value
   display flex
-  align-items end
+  align-items center
   justify-content center
-  height 30px
-  margin-bottom $spacing-xs
+  height 18px
   color $gray-600
   font-size $font-size-xs
   line-height 1.2
@@ -680,6 +679,18 @@ html, body
   white-space nowrap
   overflow hidden
   text-overflow ellipsis
+
+.port-traffic-chart__loading
+  display flex
+  align-items center
+  justify-content center
+  height 16px
+  margin-bottom $spacing-xs
+  color $gray-600
+  font-size $font-size-xs
+  line-height 1.2
+  font-variant-numeric tabular-nums
+  white-space nowrap
 
 .port-traffic-chart__track
   display flex
