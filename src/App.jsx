@@ -9,6 +9,7 @@ import { menuConfig } from './config/routes.js';
 
 const USER_STORAGE_KEY = 'galios.current-user';
 const SECTION_STORAGE_KEY = 'galios.active-section';
+const STATISTICS_TAB_STORAGE_KEY = 'galios.active-statistics-tab';
 const SESSION_EXPIRY_STORAGE_KEY = 'galios.session-expires-at';
 const SESSION_TIMEOUT = 15 * 60 * 1000;
 
@@ -70,6 +71,7 @@ function App() {
     setActiveSection('statistics');
     removeFromSession(USER_STORAGE_KEY);
     removeFromSession(SECTION_STORAGE_KEY);
+    removeFromSession(STATISTICS_TAB_STORAGE_KEY);
     removeFromSession(SESSION_EXPIRY_STORAGE_KEY);
     setAuthState('login');
   };

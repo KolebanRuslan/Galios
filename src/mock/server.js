@@ -62,6 +62,13 @@ const defaultPortSettings = (port, index) => ({
 
 const portNames = ['ge1', 'ge2', 'ge3', 'ge4', 'ge5', 'sfp6', 'sfp7', 'cpu'];
 let portSettings = portNames.map(defaultPortSettings);
+const portMaximumRate = (port) => port.toLowerCase().startsWith('fe') ? 100_000_000 : 1_000_000_000;
+const dynamicPortRate = (timestamp, portIndex, direction) => {
+  const isIncoming = direction === 'incoming';
+  const slowWave = (Math.sin(timestamp / (isIncoming ? 1300 : 2400) + portIndex * (isIncoming ? 0.9 : 1.37)) + 1) / 2;
+  const fastWave = (Math.sin(timestamp / (isIncoming ? 470 : 780) + portIndex * (isIncoming ? 1.6 : 0.55)) + 1) / 2;
+  return Math.round((slowWave * 0.68 + fastWave * 0.32) * 10_000_000);
+};
 let network = {
   mac: '00-08-22-23-55-44', ip: '10.0.0.10', 'ip-mask': '255.255.255.0',
   'ip-gateway': '10.0.0.1', mtu: 1500, snmp: true, community: 'public', trap: false,
@@ -279,9 +286,25 @@ const setMonitor = (direction) => (req, res) => {
 };
 register('post', 'set-mon-in', 'admin', setMonitor('in'));
 register('post', 'set-mon-out', 'admin', setMonitor('out'));
-register('get', 'get-package-counts', 'user', (req, res) => res.json({ ports: portSettings.map((item, index) => ({
-  switch: 1, port: item.port, 'loading-in': index * 3, 'loading-out': index * 2, 'in-rate': 20 + index, 'out-rate': 42 + index, 'in-max': 1000000, 'out-max': 1000000
-})) }));
+register('get', 'get-package-counts', 'user', (req, res) => {
+  const timestamp = Date.now();
+  return res.json({ ports: portSettings.map((item, index) => {
+    const maximumRate = portMaximumRate(item.port);
+    const incomingRate = dynamicPortRate(timestamp, index, 'incoming');
+    const outgoingRate = dynamicPortRate(timestamp, index, 'outgoing');
+
+    return {
+      switch: 1,
+      port: item.port,
+      'loading-in': (incomingRate / maximumRate) * 100,
+      'loading-out': (outgoingRate / maximumRate) * 100,
+      'in-rate': incomingRate,
+      'out-rate': outgoingRate,
+      'in-max': maximumRate,
+      'out-max': maximumRate,
+    };
+  }) });
+});
 register('get', 'get-vct-status', 'admin', (req, res) => {
   const port = requestData(req).port;
   return res.json({ cable: portByName(port)?.state ? ['[ A: pins 1-2 ] OK : length = 12m', '[ B: pins 3-6 ] OK : length = 12m'] : ['port is off'] });

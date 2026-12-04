@@ -1,5 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supportsStatisticsMenuItem } from '../../scripts/constants.js';
+import { formatBitRate, normalizePortTraffic } from '../../scripts/portTraffic.js';
+import { api } from '../../services/api.js';
+
+const PORT_HISTORY_LENGTH = 60;
+const STATISTICS_TAB_STORAGE_KEY = 'galios.active-statistics-tab';
 
 const statisticsMenuItems = [
   { id: 'stats', label: 'Stats' },
@@ -11,11 +16,192 @@ const statisticsMenuItems = [
   { id: 'sfp-parameters', label: 'Параметры SFP' },
 ];
 
+const readStoredStatisticsTab = () => {
+  try {
+    const storedTab = window.sessionStorage.getItem(STATISTICS_TAB_STORAGE_KEY);
+    return statisticsMenuItems.some((item) => item.id === storedTab) ? storedTab : 'stats';
+  } catch {
+    return 'stats';
+  }
+};
+
+const getChartMaximum = (samples) => Math.max(
+  1,
+  ...samples.flatMap((sample) => [sample.incomingRate, sample.outgoingRate]),
+);
+
+const buildLinePath = (samples, rateKey, maximum) => {
+  const firstSamplePosition = PORT_HISTORY_LENGTH - samples.length;
+  const path = samples.map((sample, index) => {
+    const x = ((firstSamplePosition + index) / (PORT_HISTORY_LENGTH - 1)) * 100;
+    const y = 100 - Math.min(100, (sample[rateKey] / maximum) * 100);
+    return `${index === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`;
+  })
+  .join(' ');
+
+  if (samples.length !== 1) return path;
+
+  const sample = samples[0];
+  const y = 100 - Math.min(100, (sample[rateKey] / maximum) * 100);
+  return `M 98 ${y.toFixed(2)} L 100 ${y.toFixed(2)}`;
+};
+
+function PortTrafficCard({ port, expanded = false, onOpen, onClose }) {
+  return (
+    <article className="port-traffic-chart__port">
+      <p className="port-traffic-chart__maximum">Макс.: {formatBitRate(port.maximumRate)}</p>
+      <div className="port-traffic-chart__bars" aria-label={`${port.name}: входящая ${formatBitRate(port.incomingRate)}, исходящая ${formatBitRate(port.outgoingRate)}`}>
+        <div className="port-traffic-chart__bar-column">
+          <span className="port-traffic-chart__value">{formatBitRate(port.incomingRate)}</span>
+          <span className="port-traffic-chart__track">
+            <span className="port-traffic-chart__bar is-incoming" style={{ height: `${port.incomingPercent}%` }} />
+          </span>
+        </div>
+        <div className="port-traffic-chart__bar-column">
+          <span className="port-traffic-chart__value">{formatBitRate(port.outgoingRate)}</span>
+          <span className="port-traffic-chart__track">
+            <span className="port-traffic-chart__bar is-outgoing" style={{ height: `${port.outgoingPercent}%` }} />
+          </span>
+        </div>
+      </div>
+      <h4>{port.name}</h4>
+      <button
+        className="btn-success port-traffic-chart__action"
+        type="button"
+        onClick={() => (expanded ? onClose(port.id) : onOpen(port.id))}
+      >
+        {expanded ? 'Закрыть график' : 'График'}
+      </button>
+    </article>
+  );
+}
+
+function PortTrafficLineChart({ port, samples }) {
+  const maximum = getChartMaximum(samples);
+  const incomingPath = buildLinePath(samples, 'incomingRate', maximum);
+  const outgoingPath = buildLinePath(samples, 'outgoingRate', maximum);
+
+  return (
+    <div className="port-traffic-chart__line-chart">
+      <div className="port-traffic-chart__line-chart-header">
+        <h4>График {port.name}</h4>
+        <span>Макс.: {formatBitRate(maximum)}</span>
+      </div>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`История скорости порта ${port.name}; максимум ${formatBitRate(maximum)}`}>
+        <line className="port-traffic-chart__line-grid" x1="0" y1="0" x2="100" y2="0" />
+        <line className="port-traffic-chart__line-grid" x1="0" y1="50" x2="100" y2="50" />
+        <line className="port-traffic-chart__line-grid" x1="0" y1="100" x2="100" y2="100" />
+        <path className="port-traffic-chart__line is-incoming" d={incomingPath} />
+        <path className="port-traffic-chart__line is-outgoing" d={outgoingPath} />
+      </svg>
+      <div className="port-traffic-chart__line-chart-scale" aria-hidden="true">
+        <span>{formatBitRate(maximum)}</span>
+        <span>0 бит/с</span>
+      </div>
+    </div>
+  );
+}
+
 function Dashboard({ deviceInfo }) {
-  const [activeTab, setActiveTab] = useState('stats');
+  const [activeTab, setActiveTab] = useState(readStoredStatisticsTab);
+  const [portTraffic, setPortTraffic] = useState([]);
+  const [portHistories, setPortHistories] = useState({});
+  const [openPortIds, setOpenPortIds] = useState([]);
+  const [closingPortIds, setClosingPortIds] = useState([]);
+  const [returningPortIds, setReturningPortIds] = useState([]);
+  const [isTrafficLoading, setIsTrafficLoading] = useState(true);
+  const [trafficError, setTrafficError] = useState(false);
   const availableMenuItems = statisticsMenuItems.filter((item) => (
     supportsStatisticsMenuItem(item.id, deviceInfo?.version)
   ));
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(STATISTICS_TAB_STORAGE_KEY, activeTab);
+    } catch {
+      // The dashboard remains usable when browser storage is unavailable.
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!deviceInfo?.version || availableMenuItems.some((item) => item.id === activeTab)) return;
+
+    setActiveTab('stats');
+  }, [activeTab, deviceInfo?.version]);
+
+  useEffect(() => {
+    if (activeTab !== 'stats') return undefined;
+
+    let isMounted = true;
+    let isRequestInProgress = false;
+    const loadPortTraffic = async () => {
+      if (isRequestInProgress) return;
+
+      isRequestInProgress = true;
+      try {
+        const response = await api.getPackageCounts();
+        if (!isMounted) return;
+
+        const normalizedTraffic = normalizePortTraffic(response);
+        setPortTraffic(normalizedTraffic);
+        setPortHistories((previousHistories) => normalizedTraffic.reduce((histories, port) => {
+          const previousSamples = previousHistories[port.id] || [];
+          histories[port.id] = [
+            ...previousSamples.slice(-(PORT_HISTORY_LENGTH - 1)),
+            { incomingRate: port.incomingRate, outgoingRate: port.outgoingRate },
+          ];
+          return histories;
+        }, {}));
+        setTrafficError(false);
+      } catch (error) {
+        if (isMounted) setTrafficError(true);
+      } finally {
+        if (isMounted) setIsTrafficLoading(false);
+        isRequestInProgress = false;
+      }
+    };
+
+    setIsTrafficLoading(true);
+    loadPortTraffic();
+    const intervalId = window.setInterval(loadPortTraffic, 1000);
+
+    return () => {
+      isMounted = false;
+      window.clearInterval(intervalId);
+    };
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!returningPortIds.length) return undefined;
+
+    const timeoutId = window.setTimeout(() => setReturningPortIds([]), 460);
+    return () => window.clearTimeout(timeoutId);
+  }, [returningPortIds]);
+
+  const openPortGraph = (portId) => {
+    setOpenPortIds((previousPortIds) => (
+      previousPortIds.includes(portId) ? previousPortIds : [...previousPortIds, portId]
+    ));
+  };
+
+  const closePortGraph = (portId) => {
+    setClosingPortIds((previousPortIds) => (
+      previousPortIds.includes(portId) ? previousPortIds : [...previousPortIds, portId]
+    ));
+  };
+
+  const finishClosingPortGraph = (event, portId) => {
+    if (event.target !== event.currentTarget) return;
+
+    setOpenPortIds((previousPortIds) => previousPortIds.filter((id) => id !== portId));
+    setClosingPortIds((previousPortIds) => previousPortIds.filter((id) => id !== portId));
+    setReturningPortIds((previousPortIds) => [...previousPortIds, portId]);
+  };
+
+  const openPorts = openPortIds
+    .map((portId) => portTraffic.find((port) => port.id === portId))
+    .filter(Boolean);
+  const openPortIdSet = new Set(openPortIds);
 
   return (
     <div className="dashboard-section">
@@ -47,6 +233,55 @@ function Dashboard({ deviceInfo }) {
           ))}
         </ul>
       </nav>
+      {activeTab === 'stats' && (
+        <section className="port-traffic-chart" aria-labelledby="port-traffic-title">
+          <div className="port-traffic-chart__header">
+            <div>
+              <h3 id="port-traffic-title">Скорость портов</h3>
+              <p>Данные обновляются каждую секунду.</p>
+            </div>
+            <div className="port-traffic-chart__legend" aria-label="Обозначения графика">
+              <span><i className="is-incoming" />Входящая</span>
+              <span><i className="is-outgoing" />Исходящая</span>
+            </div>
+          </div>
+
+          {isTrafficLoading && !portTraffic.length ? (
+            <p className="section-loading">Загрузка данных портов...</p>
+          ) : trafficError && !portTraffic.length ? (
+            <p className="section-error">Не удалось получить данные о скорости портов.</p>
+          ) : !portTraffic.length ? (
+            <p className="section-loading">Доступные порты не найдены.</p>
+          ) : (
+            <>
+              <div className="port-traffic-chart__ports">
+                {portTraffic.filter((port) => !openPortIdSet.has(port.id)).map((port) => (
+                  <div className={returningPortIds.includes(port.id) ? 'port-traffic-chart__grid-item is-returning' : 'port-traffic-chart__grid-item'} key={port.id}>
+                    <PortTrafficCard port={port} onOpen={openPortGraph} />
+                  </div>
+                ))}
+              </div>
+              {openPorts.length > 0 && (
+                <div className="port-traffic-chart__expanded-ports">
+                  {openPorts.map((port) => {
+                    const isClosing = closingPortIds.includes(port.id);
+                    return (
+                      <section
+                        className={isClosing ? 'port-traffic-chart__expanded-port is-closing' : 'port-traffic-chart__expanded-port'}
+                        key={port.id}
+                        onAnimationEnd={(event) => isClosing && finishClosingPortGraph(event, port.id)}
+                      >
+                        <PortTrafficCard port={port} expanded onClose={closePortGraph} />
+                        <PortTrafficLineChart port={port} samples={portHistories[port.id] || []} />
+                      </section>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      )}
     </div>
   );
 }

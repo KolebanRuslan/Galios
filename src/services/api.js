@@ -72,6 +72,7 @@ export const api = {
 
   // Порты
   getPorts: () => request('/ports'),
+  getPackageCounts: () => request('/get-package-counts'),
   updatePort: (portId, config) => request(`/ports/${portId}`, {
     method: 'PUT',
     body: JSON.stringify(config),

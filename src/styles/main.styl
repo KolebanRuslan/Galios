@@ -465,6 +465,242 @@ html, body
       outline 2px solid $primary-color
       outline-offset -2px
 
+.port-traffic-chart
+  margin-top $spacing-lg
+  padding $spacing-lg
+  background white
+  border 1px solid $gray-300
+  border-radius $border-radius-lg
+
+.port-traffic-chart__header
+  display flex
+  flex-wrap wrap
+  align-items flex-start
+  justify-content space-between
+  gap $spacing-md
+  margin-bottom $spacing-lg
+  h3
+    margin 0 0 $spacing-xs
+    color $gray-900
+  p
+    margin 0
+    color $gray-600
+    font-size $font-size-sm
+
+.port-traffic-chart__legend
+  display flex
+  flex-wrap wrap
+  gap $spacing-md
+  color $gray-600
+  font-size $font-size-sm
+  span
+    display inline-flex
+    align-items center
+    gap $spacing-xs
+  i
+    width 12px
+    height 12px
+    border-radius 2px
+    &.is-incoming
+      background $success-color
+    &.is-outgoing
+      background $primary-color
+
+.port-traffic-chart__ports
+  display grid
+  grid-template-columns repeat(auto-fit, minmax(132px, 1fr))
+  gap $spacing-md
+
+.port-traffic-chart__grid-item
+  min-width 0
+
+.port-traffic-chart__grid-item.is-returning
+  animation port-card-return 0.45s ease-out both
+
+@keyframes port-card-return
+  from
+    opacity 0
+    transform translateY(18px) scale(0.96)
+  to
+    opacity 1
+    transform translateY(0) scale(1)
+
+.port-traffic-chart__port
+  min-width 0
+  padding $spacing-sm
+  background $gray-100
+  border 1px solid $gray-200
+  border-radius $border-radius
+  text-align center
+  h4
+    margin $spacing-sm 0 0
+    color $gray-900
+    font-size $font-size-base
+
+.port-traffic-chart__action
+  width 100%
+  margin-top $spacing-sm
+
+.port-traffic-chart__expanded-ports
+  display grid
+  gap $spacing-md
+  margin-top $spacing-lg
+
+.port-traffic-chart__expanded-port
+  display grid
+  grid-template-columns minmax(170px, 220px) minmax(0, 1fr)
+  gap $spacing-lg
+  align-items stretch
+  padding $spacing-md
+  background $gray-50
+  border 1px solid $gray-300
+  border-radius $border-radius
+  animation port-chart-open 0.45s ease-out both
+  &.is-closing
+    pointer-events none
+    animation port-chart-close 0.4s ease-in both
+
+@keyframes port-chart-open
+  from
+    opacity 0
+    transform translateY(20px)
+  to
+    opacity 1
+    transform translateY(0)
+
+@keyframes port-chart-close
+  from
+    opacity 1
+    transform translateY(0)
+  to
+    opacity 0
+    transform translateY(-12px) scale(0.98)
+
+.port-traffic-chart__expanded-port .port-traffic-chart__port
+  display flex
+  flex-direction column
+  justify-content space-between
+
+.port-traffic-chart__expanded-port .port-traffic-chart__bars
+  flex 1
+  min-height 170px
+
+.port-traffic-chart__line-chart
+  display flex
+  flex-direction column
+  min-width 0
+  padding $spacing-sm
+  background white
+  border 1px solid $gray-200
+  border-radius $border-radius
+
+.port-traffic-chart__line-chart-header
+  display flex
+  flex-wrap wrap
+  justify-content space-between
+  gap $spacing-sm
+  margin-bottom $spacing-sm
+  h4,
+  span
+    margin 0
+  h4
+    color $gray-900
+  span
+    color $gray-600
+    font-size $font-size-sm
+    font-variant-numeric tabular-nums
+
+.port-traffic-chart__line-chart svg
+  flex none
+  width 100%
+  height 275px
+  max-height 275px
+  overflow visible
+
+.port-traffic-chart__line-grid
+  stroke $gray-200
+  stroke-width 0.5
+  vector-effect non-scaling-stroke
+
+.port-traffic-chart__line
+  fill none
+  stroke-width 2.5
+  stroke-linecap round
+  stroke-linejoin round
+  vector-effect non-scaling-stroke
+  &.is-incoming
+    stroke $success-color
+  &.is-outgoing
+    stroke $primary-color
+
+.port-traffic-chart__line-chart-scale
+  display flex
+  justify-content space-between
+  margin-top $spacing-xs
+  color $gray-600
+  font-size $font-size-xs
+  font-variant-numeric tabular-nums
+
+@media (max-width: 700px)
+  .port-traffic-chart__expanded-port
+    grid-template-columns 1fr
+  .port-traffic-chart__line-chart svg
+    height 180px
+    max-height 180px
+
+.port-traffic-chart__maximum
+  min-height 18px
+  margin 0 0 $spacing-sm
+  color $gray-600
+  font-size $font-size-xs
+
+.port-traffic-chart__bars
+  display grid
+  grid-template-columns repeat(2, minmax(0, 1fr))
+  align-items end
+  gap $spacing-xs
+  height 170px
+
+.port-traffic-chart__bar-column
+  display flex
+  flex-direction column
+  min-width 0
+  height 100%
+
+.port-traffic-chart__value
+  display flex
+  align-items end
+  justify-content center
+  height 30px
+  margin-bottom $spacing-xs
+  color $gray-600
+  font-size $font-size-xs
+  line-height 1.2
+  font-variant-numeric tabular-nums
+  white-space nowrap
+  overflow hidden
+  text-overflow ellipsis
+
+.port-traffic-chart__track
+  display flex
+  flex 1
+  align-items end
+  width 100%
+  overflow hidden
+  background $gray-200
+  border-radius 2px 2px 0 0
+
+.port-traffic-chart__bar
+  display block
+  width 100%
+  min-height 0
+  border-radius 2px 2px 0 0
+  transition height 0.9s ease-in-out
+  &.is-incoming
+    background $success-color
+  &.is-outgoing
+    background $primary-color
+
 // Tables
 table
   width 100%
@@ -511,8 +747,12 @@ table
 // Buttons
 .btn-primary,
 .btn-secondary,
+.btn-success,
+.btn-info,
 .btn-warning,
 .btn-danger,
+.btn-dark,
+.btn-light,
 .btn-small
   padding $spacing-sm $spacing-md
   border none
@@ -536,6 +776,18 @@ table
   &:hover:not(:disabled)
     background $gray-700
 
+.btn-success
+  background $success-color
+  color white
+  &:hover:not(:disabled)
+    background darken($success-color, 10%)
+
+.btn-info
+  background $info-color
+  color white
+  &:hover:not(:disabled)
+    background darken($info-color, 10%)
+
 .btn-warning
   background $warning-color
   color white
@@ -547,6 +799,19 @@ table
   color white
   &:hover:not(:disabled)
     background darken($danger-color, 10%)
+
+.btn-dark
+  background $gray-800
+  color white
+  &:hover:not(:disabled)
+    background $gray-900
+
+.btn-light
+  background $gray-100
+  border 1px solid $gray-300
+  color $gray-800
+  &:hover:not(:disabled)
+    background $gray-200
 
 .btn-small
   padding $spacing-xs $spacing-sm
