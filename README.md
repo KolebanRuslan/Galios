@@ -191,6 +191,17 @@ Stylus preprocessor with:
 
 Variables are automatically imported in all `.styl` files via Vite config.
 
+### Responsive Tables
+
+All tables in the application are optimized for adaptive width:
+- **Auto-resizing columns**: Tables automatically adjust column widths based on available space
+- **No text wrapping**: Data in cells always stays on a single line (`white-space: nowrap`)
+- **Intelligent sizing**: Columns have minimum widths to ensure readability
+- **Mobile optimization**: Font sizes and padding reduce on smaller screens
+- **Horizontal scroll**: Appears only when absolutely necessary
+
+For detailed information, see [TABLE_OPTIMIZATION.md](TABLE_OPTIMIZATION.md).
+
 ## Utility Scripts
 
 Located in `src/scripts/` (not React components):

@@ -2,12 +2,16 @@ import Dashboard from './Dashboard';
 import Ports from './Ports';
 import Network from './Network';
 import Users from './Users';
+import Monitors from './Monitors';
+import DslportsShow from './DslportsShow';
 
 const sectionComponents = {
   statistics: Dashboard,
   network: Network,
   'network-ports': Ports,
   users: Users,
+  monitors: Monitors,
+  'dslports-show': DslportsShow,
 };
 
 const sectionTitles = {

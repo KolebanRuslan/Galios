@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Monitors API</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #f5f5f5;
+    }
+    h1 {
+      color: #333;
+      border-bottom: 2px solid #0066cc;
+      padding-bottom: 0.5rem;
+    }
+    .test-section {
+      background: white;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .test-section h2 {
+      margin-top: 0;
+      color: #0066cc;
+    }
+    button {
+      background: #0066cc;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 0.25rem;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #0052a3;
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .output {
+      background: #f8f8f8;
+      border: 1px solid #ddd;
+      padding: 1rem;
+      margin-top: 1rem;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .success {
+      color: #28a745;
+    }
+    .error {
+      color: #dc3545;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 0.5rem;
+      text-align: left;
+    }
+    th {
+      background: #f0f0f0;
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .badge-monitor {
+      background: #d4edda;
+      color: #155724;
+    }
+    .badge-source {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+    .badge-none {
+      background: #e9ecef;
+      color: #6c757d;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 Test Monitors API</h1>
+
+  <div class="test-section">
+    <h2>1. Get Monitor Ports (GET /get-monitor-ports)</h2>
+    <button onclick="getMonitorPorts()">Получить состояние мониторинга</button>
+    <div id="output1" class="output">Нажмите кнопку для выполнения запроса</div>
+  </div>
+
+  <div class="test-section">
+    <h2>2. Set Ingress Monitor (POST /set-mon-in)</h2>
+    <div>
+      <button onclick="setMonitorIn('ge1', 'ge2,ge3')">Настроить: Monitor=ge1, Sources=ge2,ge3</button>
+      <button onclick="setMonitorIn('sfp6', 'ge1,ge2,ge3,ge4,ge5')">Настроить: Monitor=sfp6, Sources=все ge</button>
+      <button onclick="disableMonitorIn()">Отключить Ingress мониторинг</button>
+    </div>
+    <div id="output2" class="output">Нажмите кнопку для выполнения запроса</div>
+  </div>
+
+  <div class="test-section">
+    <h2>3. Set Egress Monitor (POST /set-mon-out)</h2>
+    <div>
+      <button onclick="setMonitorOut('ge2', 'ge3,ge4')">Настроить: Monitor=ge2, Sources=ge3,ge4</button>
+      <button onclick="setMonitorOut('sfp7', 'ge1,ge5')">Настроить: Monitor=sfp7, Sources=ge1,ge5</button>
+      <button onclick="disableMonitorOut()">Отключить Egress мониторинг</button>
+    </div>
+    <div id="output3" class="output">Нажмите кнопку для выполнения запроса</div>
+  </div>
+
+  <div class="test-section">
+    <h2>4. Визуализация состояния мониторинга</h2>
+    <button onclick="visualizeMonitors()">Обновить таблицу</button>
+    <div id="visualTable"></div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:3001';
+
+    async function request(endpoint, options = {}) {
+      try {
+        const response = await fetch(`${API_BASE}${endpoint}`, {
+          headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+          },
+          ...options,
+        });
+        const data = await response.json();
+        return { success: response.ok, data };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    }
+
+    async function getMonitorPorts() {
+      const output = document.getElementById('output1');
+      output.textContent = 'Загрузка...';
+      
+      const result = await request('/get-monitor-ports');
+      
+      if (result.success) {
+        output.innerHTML = `<span class="success">✓ Успешно</span>\n\n${JSON.stringify(result.data, null, 2)}`;
+      } else {
+        output.innerHTML = `<span class="error">✗ Ошибка:</span> ${result.error || 'Неизвестная ошибка'}`;
+      }
+    }
+
+    async function setMonitorIn(monitorPort, sourcePorts) {
+      const output = document.getElementById('output2');
+      output.textContent = 'Отправка запроса...';
+      
+      const payload = {
+        switch: 1,
+        state: true,
+        'ports-list': `${monitorPort} ${sourcePorts}`
+      };
+      
+      const result = await request('/set-mon-in', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      
+      if (result.success) {
+        output.innerHTML = `<span class="success">✓ Успешно настроен Ingress мониторинг</span>\n\nЗапрос:\n${JSON.stringify(payload, null, 2)}\n\nОтвет:\n${JSON.stringify(result.data, null, 2)}`;
+        await visualizeMonitors();
+      } else {
+        output.innerHTML = `<span class="error">✗ Ошибка:</span> ${result.error || 'Неизвестная ошибка'}`;
+      }
+    }
+
+    async function disableMonitorIn() {
+      const output = document.getElementById('output2');
+      output.textContent = 'Отправка запроса...';
+      
+      const payload = { switch: 1, state: false };
+      
+      const result = await request('/set-mon-in', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      
+      if (result.success) {
+        output.innerHTML = `<span class="success">✓ Ingress мониторинг отключен</span>\n\nОтвет:\n${JSON.stringify(result.data, null, 2)}`;
+        await visualizeMonitors();
+      } else {
+        output.innerHTML = `<span class="error">✗ Ошибка:</span> ${result.error || 'Неизвестная ошибка'}`;
+      }
+    }
+
+    async function setMonitorOut(monitorPort, sourcePorts) {
+      const output = document.getElementById('output3');
+      output.textContent = 'Отправка запроса...';
+      
+      const payload = {
+        switch: 1,
+        state: true,
+        'ports-list': `${monitorPort} ${sourcePorts}`
+      };
+      
+      const result = await request('/set-mon-out', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      
+      if (result.success) {
+        output.innerHTML = `<span class="success">✓ Успешно настроен Egress мониторинг</span>\n\nЗапрос:\n${JSON.stringify(payload, null, 2)}\n\nОтвет:\n${JSON.stringify(result.data, null, 2)}`;
+        await visualizeMonitors();
+      } else {
+        output.innerHTML = `<span class="error">✗ Ошибка:</span> ${result.error || 'Неизвестная ошибка'}`;
+      }
+    }
+
+    async function disableMonitorOut() {
+      const output = document.getElementById('output3');
+      output.textContent = 'Отправка запроса...';
+      
+      const payload = { switch: 1, state: false };
+      
+      const result = await request('/set-mon-out', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      
+      if (result.success) {
+        output.innerHTML = `<span class="success">✓ Egress мониторинг отключен</span>\n\nОтвет:\n${JSON.stringify(result.data, null, 2)}`;
+        await visualizeMonitors();
+      } else {
+        output.innerHTML = `<span class="error">✗ Ошибка:</span> ${result.error || 'Неизвестная ошибка'}`;
+      }
+    }
+
+    async function visualizeMonitors() {
+      const container = document.getElementById('visualTable');
+      container.innerHTML = '<p style="color: #666;">Загрузка...</p>';
+      
+      const result = await request('/get-monitor-ports');
+      
+      if (!result.success) {
+        container.innerHTML = `<p class="error">Ошибка загрузки данных</p>`;
+        return;
+      }
+      
+      const ports = result.data.monitor?.[0]?.ports || [];
+      
+      const getBadge = (state) => {
+        if (state === 'M') return '<span class="badge badge-monitor">Monitor</span>';
+        if (state === 'S') return '<span class="badge badge-source">Source</span>';
+        return '<span class="badge badge-none">—</span>';
+      };
+      
+      let html = '<table><thead><tr><th>Порт</th><th>Ingress</th><th>Egress</th></tr></thead><tbody>';
+      
+      ports.forEach(port => {
+        html += `
+          <tr>
+            <td><strong>${port.name}</strong></td>
+            <td>${getBadge(port.ingress)}</td>
+            <td>${getBadge(port.egress)}</td>
+          </tr>
+        `;
+      });
+      
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    // Автозагрузка при открытии страницы
+    window.addEventListener('load', () => {
+      visualizeMonitors();
+    });
+  </script>
+</body>
+</html>

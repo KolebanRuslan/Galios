@@ -1,6 +1,6 @@
 // API service layer
 const API_BASE = import.meta.env.DEV 
-  ? import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'
+  ? import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:3001'
   : ''; // Production - относительные пути
 
 const request = async (endpoint, options = {}) => {
@@ -73,6 +73,11 @@ export const api = {
   // Порты
   getPorts: () => request('/ports'),
   getPackageCounts: () => request('/get-package-counts'),
+  getPortsStat: () => request('/get-ports-stat'),
+  clearPortsStat: (ports) => request('/clear-ports-stat', {
+    method: 'POST',
+    body: JSON.stringify({ ports }),
+  }),
   updatePort: (portId, config) => request(`/ports/${portId}`, {
     method: 'PUT',
     body: JSON.stringify(config),
@@ -91,4 +96,33 @@ export const api = {
     method: 'PUT',
     body: JSON.stringify(settings),
   }),
+
+  // Мониторинг портов
+  getMonitorPorts: () => request('/get-monitor-ports'),
+  setMonitorIn: (config) => request('/set-mon-in', {
+    method: 'POST',
+    body: JSON.stringify(config),
+  }),
+  setMonitorOut: (config) => request('/set-mon-out', {
+    method: 'POST',
+    body: JSON.stringify(config),
+  }),
+
+  // DSL порты
+  getDslports: () => request('/get-dslports'),
+  getDslportsStat: () => request('/get-dslports-stat'),
+  clearDslportsStat: (ports) => request('/clear-dslports-stat', {
+    method: 'POST',
+    body: JSON.stringify({ ports }),
+  }),
+
+  // VCT (Virtual Cable Test)
+  // VCT status
+  getVctStatus: (port) => request('/get-vct-status', {
+    method: 'POST',
+    body: JSON.stringify({ port })
+  }),
+
+  // SFP statistics
+  getSfpStat: () => request('/get-sfp-stat'),
 };

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VCT API Test - Galios</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #2c3e50;
+      border-bottom: 3px solid #3498db;
+      padding-bottom: 10px;
+    }
+    h2 {
+      color: #34495e;
+      margin-top: 30px;
+    }
+    .test-section {
+      margin: 20px 0;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      border-left: 4px solid #3498db;
+    }
+    .controls {
+      margin: 15px 0;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    select, button {
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    button {
+      background: #3498db;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    button:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+    }
+    .result {
+      margin-top: 15px;
+      padding: 15px;
+      background: white;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+    .result pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+    }
+    .error {
+      background: #fee;
+      border-color: #e74c3c;
+      color: #c0392b;
+    }
+    .success {
+      background: #efe;
+      border-color: #27ae60;
+      color: #1e8449;
+    }
+    .info {
+      background: #e8f4f8;
+      border: 1px solid #3498db;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 15px 0;
+    }
+    .info code {
+      background: #fff;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+    .parsed-result {
+      margin-top: 15px;
+    }
+    .cable-pair {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      margin: 5px 0;
+      background: white;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+    .cable-pair.ok {
+      border-left: 4px solid #27ae60;
+    }
+    .cable-pair.issue {
+      border-left: 4px solid #e67e22;
+    }
+    .pair-info {
+      flex: 1;
+    }
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-ok {
+      background: #d5f4e6;
+      color: #27ae60;
+    }
+    .status-issue {
+      background: #fdeaea;
+      color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔌 VCT (Virtual Cable Test) API Test</h1>
+    
+    <div class="info">
+      <strong>API Endpoint:</strong> <code>POST /get-vct-status</code><br>
+      <strong>Описание:</strong> Тестирует кабельное соединение на выбранном порту<br>
+      <strong>Требуемая роль:</strong> admin<br>
+      <strong>Тело запроса:</strong> <code>{ "port": "ge1" }</code>
+    </div>
+
+    <div class="test-section">
+      <h2>Запуск VCT теста</h2>
+      
+      <div class="controls">
+        <label for="port-select">Порт:</label>
+        <select id="port-select">
+          <option value="ge1">ge1</option>
+          <option value="ge2">ge2</option>
+          <option value="ge3">ge3</option>
+          <option value="ge4">ge4</option>
+          <option value="ge5">ge5</option>
+          <option value="ge6">ge6</option>
+          <option value="ge7">ge7</option>
+          <option value="ge8">ge8</option>
+          <option value="cpu">cpu</option>
+        </select>
+        <button onclick="runVctTest()">Запустить тест</button>
+      </div>
+
+      <div id="test-result" class="result" style="display: none;">
+        <strong>Результат:</strong>
+        <pre id="result-json"></pre>
+      </div>
+
+      <div id="parsed-result" class="parsed-result" style="display: none;">
+        <h3>Анализ результата:</h3>
+        <div id="parsed-content"></div>
+      </div>
+    </div>
+
+    <div class="test-section">
+      <h2>Описание формата ответа</h2>
+      <p><strong>Успешный ответ (порт включен с подключенным кабелем):</strong></p>
+      <pre>{
+  "cable": [
+    "[ A: pins 1-2 ] OK : length = 12m",
+    "[ B: pins 3-6 ] OK : length = 12m"
+  ]
+}</pre>
+      <p><strong>Порт выключен:</strong></p>
+      <pre>{
+  "cable": ["port is off"]
+}</pre>
+      <p><strong>Описание полей:</strong></p>
+      <ul>
+        <li><code>A, B</code> — идентификаторы пар проводов</li>
+        <li><code>pins 1-2, 3-6</code> — номера контактов RJ-45</li>
+        <li><code>OK</code> — состояние пары (OK, SHORT, OPEN, etc.)</li>
+        <li><code>length</code> — длина кабеля в метрах (если определена)</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://127.0.0.1:3001';
+
+    async function runVctTest() {
+      const portSelect = document.getElementById('port-select');
+      const port = portSelect.value;
+      const resultDiv = document.getElementById('test-result');
+      const resultJson = document.getElementById('result-json');
+      const parsedDiv = document.getElementById('parsed-result');
+      const parsedContent = document.getElementById('parsed-content');
+
+      resultDiv.style.display = 'block';
+      resultDiv.className = 'result';
+      resultJson.textContent = 'Выполняется запрос...';
+      parsedDiv.style.display = 'none';
+
+      try {
+        const response = await fetch(`${API_BASE}/get-vct-status`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({ port })
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        resultJson.textContent = JSON.stringify(data, null, 2);
+        resultDiv.classList.add('success');
+        parseAndDisplayResult(data, port);
+
+      } catch (error) {
+        resultJson.textContent = `Ошибка: ${error.message}`;
+        resultDiv.classList.add('error');
+        parsedDiv.style.display = 'none';
+      }
+    }
+
+    function parseAndDisplayResult(data, port) {
+      const parsedDiv = document.getElementById('parsed-result');
+      const parsedContent = document.getElementById('parsed-content');
+
+      if (!data.cable || !Array.isArray(data.cable)) {
+        parsedDiv.style.display = 'none';
+        return;
+      }
+
+      parsedDiv.style.display = 'block';
+
+      // Проверка на выключенный порт
+      if (data.cable[0] === 'port is off') {
+        parsedContent.innerHTML = `
+          <div class="cable-pair" style="border-left: 4px solid #95a5a6;">
+            <div class="pair-info">
+              <strong>Статус:</strong> Порт выключен<br>
+              <small>Включите порт для проведения теста</small>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Парсинг пар кабеля
+      let html = `<p><strong>Порт ${port}:</strong></p>`;
+      let allOk = true;
+
+      data.cable.forEach(line => {
+        const match = line.match(/\[\s*([A-Z]):\s*pins\s+([\d-]+)\s*\]\s*(\w+)(?:\s*:\s*length\s*=\s*([\d.]+)m)?/i);
+        if (match) {
+          const [, pair, pins, status, length] = match;
+          const isOk = status.toUpperCase() === 'OK';
+          if (!isOk) allOk = false;
+
+          html += `
+            <div class="cable-pair ${isOk ? 'ok' : 'issue'}">
+              <div class="pair-info">
+                <strong>Пара ${pair}</strong> (pins ${pins})<br>
+                <span class="status-badge status-${isOk ? 'ok' : 'issue'}">
+                  ${isOk ? '✓' : '⚠'} ${status.toUpperCase()}
+                </span>
+                ${length ? `<span style="margin-left: 10px;">Длина: ${length} м</span>` : ''}
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      const overallStatus = allOk 
+        ? '<p style="color: #27ae60; font-weight: 600;">✓ Все пары в норме</p>'
+        : '<p style="color: #e67e22; font-weight: 600;">⚠ Обнаружены проблемы</p>';
+
+      parsedContent.innerHTML = overallStatus + html;
+    }
+
+    // Автозапуск теста при загрузке страницы
+    window.addEventListener('load', () => {
+      setTimeout(() => runVctTest(), 500);
+    });
+  </script>
+</body>
+</html>

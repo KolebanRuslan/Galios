@@ -80,6 +80,7 @@ export const normalizePortTraffic = (response) => (
         return {
           id: `${port.switch ?? ''}-${port.port}`,
           name: port.port,
+          switch: port.switch ?? 0,
           incomingRate,
           outgoingRate,
           maximumRate: getEstimatedPortMaximumRate(

@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Device Control</title>
-  <script type="module" crossorigin src="/main.js"></script>
-  <link rel="stylesheet" crossorigin href="/main.css">
+  <script type="module" crossorigin id="main-script" src="/main.js"></script><script>document.getElementById("main-script").addEventListener("load",function(){var link=document.createElement("link");link.rel="stylesheet";link.type="text/css";link.href="main.css";document.head.appendChild(link);});</script>
+  
 </head>
 <body>
   <div id="root"></div>

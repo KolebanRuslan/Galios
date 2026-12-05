@@ -49,6 +49,7 @@ Galios/
     │   └── sections/
     │       ├── SectionRenderer.jsx  ✓ Routes section ID to component
     │       ├── Dashboard.jsx     ✓ Stats & device info
+    │       ├── PortsStat.jsx     ✓ Port statistics table with counters
     │       ├── Ports.jsx         ✓ Port management table
     │       ├── Network.jsx       ✓ Network configuration
     │       ├── Security.jsx      ✓ Security settings
@@ -142,16 +143,34 @@ Output: `public/` directory with 4 files ready for deployment
   - **DeviceTypeC:** Dashboard, Ports, Network, Diagnostics, Backup, Update
 - Active section highlighting
 
-### 3. API Service Layer
+### 3. Dashboard Statistics Tabs
+- **Stats:** Real-time port traffic monitoring with graphs
+- **Ports stat:** Detailed port statistics table with:
+  - Incoming/Outgoing Unicast packets
+  - Incoming/Outgoing Broadcast packets
+  - Incoming/Outgoing Multicast packets
+  - Collisions counter
+  - FCS Errors
+  - RX Errors
+  - Admin functions to clear statistics (single/all ports)
+  - Auto-refresh every 2 seconds
+- **Monitors:** Device monitoring (placeholder)
+- **Dslports show:** DSL ports information (placeholder)
+- **Dslports stat:** DSL ports statistics (placeholder)
+- **VCT:** Virtual Cable Tester (placeholder)
+- **Параметры SFP:** SFP parameters (placeholder)
+
+### 4. API Service Layer
 - **Development:** `http://localhost:3001/api/*`
 - **Production:** Relative paths `/api/*`
 - Automatic switching based on `import.meta.env.DEV`
 
-### 4. Mock Backend
+### 5. Mock Backend
 Complete REST API with:
 - Authentication (login/logout)
 - Device info & statistics
 - Port management
+- Port statistics with counters (get-ports-stat, clear-ports-stat)
 - Network configuration
 - System information
 - Logs with filtering
@@ -160,20 +179,20 @@ Complete REST API with:
 - Backup/restore
 - Firmware updates
 
-### 5. Utility Scripts
+### 6. Utility Scripts
 Organized in `src/scripts/` (not React components):
 - **utils.js:** debounce, formatDate, deepClone, truncate
 - **validators.js:** isValidIP, isValidPort, isValidEmail, isValidMAC
 - **formatters.js:** formatSpeed, formatBytes, formatUptime, formatMAC
 - **constants.js:** DEVICE_TYPES, PORT_STATES, API_ENDPOINTS, COLORS
 
-### 6. Responsive Layout
+### 7. Responsive Layout
 - Fixed header with device logo and user info
 - Left sidebar with scrollable menu
 - Main content area with section rendering
 - Footer with device info and version
 
-### 7. Build System
+### 8. Build System
 - Vite for fast development and optimized builds
 - Terser minification with console removal
 - Gzip compression at level 9

@@ -2,24 +2,30 @@ import { useEffect, useState } from 'react';
 import { supportsStatisticsMenuItem } from '../../scripts/constants.js';
 import { formatBitRate, normalizePortTraffic } from '../../scripts/portTraffic.js';
 import { api } from '../../services/api.js';
+import PortsStat from './PortsStat.jsx';
+import Monitors from './Monitors.jsx';
+import DslportsShow from './DslportsShow.jsx';
+import DslportsStat from './DslportsStat.jsx';
+import VCT from './VCT.jsx';
+import SFP from './SFP.jsx';
 
 const PORT_HISTORY_LENGTH = 60;
 const STATISTICS_TAB_STORAGE_KEY = 'galios.active-statistics-tab';
 
-const statisticsMenuItems = [
+const statisticsMenuItems = (deviceModel) => [
   { id: 'stats', label: 'Stats' },
   { id: 'ports-stat', label: 'Ports stat' },
   { id: 'monitors', label: 'Monitors' },
   { id: 'dslports-show', label: 'Dslports show' },
   { id: 'dslports-stat', label: 'Dslports stat' },
   { id: 'vct', label: 'vct' },
-  { id: 'sfp-parameters', label: 'Параметры SFP' },
-];
+  { id: 'sfp', label: 'Параметры SFP' },
+].filter((item) => supportsStatisticsMenuItem(item.id, deviceModel));
 
-const readStoredStatisticsTab = () => {
+const readStoredStatisticsTab = (menuItems) => {
   try {
     const storedTab = window.sessionStorage.getItem(STATISTICS_TAB_STORAGE_KEY);
-    return statisticsMenuItems.some((item) => item.id === storedTab) ? storedTab : 'stats';
+    return menuItems.some((item) => item.id === storedTab) ? storedTab : 'stats';
   } catch {
     return 'stats';
   }
@@ -107,8 +113,9 @@ function PortTrafficLineChart({ port, samples }) {
   );
 }
 
-function Dashboard({ deviceInfo }) {
-  const [activeTab, setActiveTab] = useState(readStoredStatisticsTab);
+function Dashboard({ deviceInfo, user }) {
+  const availableMenuItems = statisticsMenuItems(deviceInfo?.version);
+  const [activeTab, setActiveTab] = useState(() => readStoredStatisticsTab(availableMenuItems));
   const [portTraffic, setPortTraffic] = useState([]);
   const [portHistories, setPortHistories] = useState({});
   const [openPortIds, setOpenPortIds] = useState([]);
@@ -116,9 +123,6 @@ function Dashboard({ deviceInfo }) {
   const [returningPortIds, setReturningPortIds] = useState([]);
   const [isTrafficLoading, setIsTrafficLoading] = useState(true);
   const [trafficError, setTrafficError] = useState(false);
-  const availableMenuItems = statisticsMenuItems.filter((item) => (
-    supportsStatisticsMenuItem(item.id, deviceInfo?.version)
-  ));
 
   useEffect(() => {
     try {
@@ -208,6 +212,16 @@ function Dashboard({ deviceInfo }) {
     .filter(Boolean);
   const openPortIdSet = new Set(openPortIds);
 
+  // Группируем порты по свичам
+  const portsBySwitch = portTraffic.reduce((acc, port) => {
+    const switchNum = port.switch ?? 0;
+    if (!acc[switchNum]) acc[switchNum] = [];
+    acc[switchNum].push(port);
+    return acc;
+  }, {});
+
+  const switches = Object.keys(portsBySwitch).sort();
+
   return (
     <div className="dashboard-section">
       <h2>Статистика</h2>
@@ -239,18 +253,9 @@ function Dashboard({ deviceInfo }) {
         </ul>
       </nav>
       {activeTab === 'stats' && (
-        <section className="port-traffic-chart" aria-labelledby="port-traffic-title">
-          <div className="port-traffic-chart__header">
-            <div>
-              <h3 id="port-traffic-title">Скорость портов</h3>
-              <p>Данные обновляются каждую секунду.</p>
-            </div>
-            <div className="port-traffic-chart__legend" aria-label="Обозначения графика">
-              <span><i className="is-incoming" />Входящая</span>
-              <span><i className="is-outgoing" />Исходящая</span>
-            </div>
-          </div>
-
+        <div className="port-traffic-section">
+          <h2>Статистика скорости портов</h2>
+          
           {isTrafficLoading && !portTraffic.length ? (
             <p className="section-loading">Загрузка данных портов...</p>
           ) : trafficError && !portTraffic.length ? (
@@ -259,34 +264,62 @@ function Dashboard({ deviceInfo }) {
             <p className="section-loading">Доступные порты не найдены.</p>
           ) : (
             <>
-              <div className="port-traffic-chart__ports">
-                {portTraffic.filter((port) => !openPortIdSet.has(port.id)).map((port) => (
-                  <div className={returningPortIds.includes(port.id) ? 'port-traffic-chart__grid-item is-returning' : 'port-traffic-chart__grid-item'} key={port.id}>
-                    <PortTrafficCard port={port} onOpen={openPortGraph} />
-                  </div>
-                ))}
-              </div>
-              {openPorts.length > 0 && (
-                <div className="port-traffic-chart__expanded-ports">
-                  {openPorts.map((port) => {
-                    const isClosing = closingPortIds.includes(port.id);
-                    return (
-                      <section
-                        className={isClosing ? 'port-traffic-chart__expanded-port is-closing' : 'port-traffic-chart__expanded-port'}
-                        key={port.id}
-                        onAnimationEnd={(event) => isClosing && finishClosingPortGraph(event, port.id)}
-                      >
-                        <PortTrafficCard port={port} expanded onClose={closePortGraph} />
-                        <PortTrafficLineChart port={port} samples={portHistories[port.id] || []} />
-                      </section>
-                    );
-                  })}
-                </div>
-              )}
+              {switches.map((switchNum) => {
+                const switchPorts = portsBySwitch[switchNum] || [];
+                const visibleSwitchPorts = switchPorts.filter((port) => !openPortIdSet.has(port.id));
+                const openSwitchPorts = openPorts.filter((port) => port.switch === Number(switchNum));
+                
+                return (
+                  <section key={switchNum} className="port-traffic-chart" aria-labelledby={`port-traffic-title-${switchNum}`}>
+                    <div className="port-traffic-chart__header">
+                      <div>
+                        <h3 id={`port-traffic-title-${switchNum}`}>Switch {switchNum}</h3>
+                        <p>Данные обновляются каждую секунду.</p>
+                      </div>
+                      <div className="port-traffic-chart__legend" aria-label="Обозначения графика">
+                        <span><i className="is-incoming" />Входящая</span>
+                        <span><i className="is-outgoing" />Исходящая</span>
+                      </div>
+                    </div>
+
+                    <div className="port-traffic-chart__ports">
+                      {visibleSwitchPorts.map((port) => (
+                        <div className={returningPortIds.includes(port.id) ? 'port-traffic-chart__grid-item is-returning' : 'port-traffic-chart__grid-item'} key={port.id}>
+                          <PortTrafficCard port={port} onOpen={openPortGraph} />
+                        </div>
+                      ))}
+                    </div>
+
+                    {openSwitchPorts.length > 0 && (
+                      <div className="port-traffic-chart__expanded-ports">
+                        {openSwitchPorts.map((port) => {
+                          const isClosing = closingPortIds.includes(port.id);
+                          return (
+                            <section
+                              className={isClosing ? 'port-traffic-chart__expanded-port is-closing' : 'port-traffic-chart__expanded-port'}
+                              key={port.id}
+                              onAnimationEnd={(event) => isClosing && finishClosingPortGraph(event, port.id)}
+                            >
+                              <PortTrafficCard port={port} expanded onClose={closePortGraph} />
+                              <PortTrafficLineChart port={port} samples={portHistories[port.id] || []} />
+                            </section>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
             </>
           )}
-        </section>
+        </div>
       )}
+      {activeTab === 'ports-stat' && <PortsStat user={user} />}
+      {activeTab === 'monitors' && <Monitors user={user} />}
+      {activeTab === 'sfp' && <SFP />}
+      {activeTab === 'dslports-show' && <DslportsShow />}
+      {activeTab === 'dslports-stat' && <DslportsStat user={user} />}
+      {activeTab === 'vct' && <VCT user={user} />}
     </div>
   );
 }

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Clear Ports API</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    button {
+      padding: 0.5rem 1rem;
+      margin: 0.5rem;
+      cursor: pointer;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: #fff;
+    }
+    button:hover {
+      background: #f0f0f0;
+    }
+    pre {
+      background: #f5f5f5;
+      padding: 1rem;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+    .result {
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .success {
+      background: #d4edda;
+      border-color: #c3e6cb;
+    }
+    .error {
+      background: #f8d7da;
+      border-color: #f5c6cb;
+    }
+  </style>
+</head>
+<body>
+  <h1>Test Clear Ports Statistics API</h1>
+  
+  <div>
+    <h2>Test Scenarios:</h2>
+    <button onclick="testClearAll()">Clear All Ports</button>
+    <button onclick="testClearSelected()">Clear Selected Ports (ge1,ge2,cpu)</button>
+    <button onclick="testClearDsl()">Clear DSL Ports</button>
+  </div>
+
+  <div id="result"></div>
+
+  <script>
+    const API_BASE = 'http://localhost:3001/api';
+    
+    async function testClearPorts(ports, description) {
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = `<p>Testing: ${description}</p><p>Sending: <code>${JSON.stringify({ ports })}</code></p>`;
+      
+      try {
+        const response = await fetch(`${API_BASE}/clear-ports-stat`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Basic ' + btoa('admin:admin')
+          },
+          body: JSON.stringify({ ports })
+        });
+        
+        const data = await response.json();
+        
+        resultDiv.innerHTML = `
+          <div class="result ${response.ok ? 'success' : 'error'}">
+            <h3>Result for: ${description}</h3>
+            <p><strong>Status:</strong> ${response.status} ${response.statusText}</p>
+            <p><strong>Request body:</strong></p>
+            <pre>${JSON.stringify({ ports }, null, 2)}</pre>
+            <p><strong>Response:</strong></p>
+            <pre>${JSON.stringify(data, null, 2)}</pre>
+          </div>
+        `;
+      } catch (error) {
+        resultDiv.innerHTML = `
+          <div class="result error">
+            <h3>Error for: ${description}</h3>
+            <p>${error.message}</p>
+          </div>
+        `;
+      }
+    }
+    
+    function testClearAll() {
+      testClearPorts('all', 'Clear All Ports');
+    }
+    
+    function testClearSelected() {
+      testClearPorts('ge1,ge2,cpu', 'Clear Selected Ports');
+    }
+    
+    function testClearDsl() {
+      testClearPorts('dsl', 'Clear DSL Ports');
+    }
+  </script>
+</body>
+</html>

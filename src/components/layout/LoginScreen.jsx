@@ -32,7 +32,7 @@ function LoginScreen({ onLogin, isLeaving }) {
 
   return (
     <div className={`login-screen ${isLeaving ? 'is-leaving' : ''}`}>
-      <div className="login-container">
+      <section className="login-container login-card">
         <div className="login-header">
           <h1>Управление устройством</h1>
           <p>Введите данные учётной записи</p>
@@ -70,7 +70,7 @@ function LoginScreen({ onLogin, isLeaving }) {
             {isLeaving ? 'Вход выполнен' : loading ? 'Проверка...' : 'Войти'}
           </button>
         </form>
-      </div>
+      </section>
     </div>
   );
 }

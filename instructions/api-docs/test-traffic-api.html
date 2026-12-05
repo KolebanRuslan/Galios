@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traffic API Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    pre {
+      background: #f4f4f4;
+      padding: 15px;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      margin: 10px 0;
+    }
+    .switch-section {
+      margin: 20px 0;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Traffic API Test</h1>
+  
+  <button onclick="login()">1. Login</button>
+  <button onclick="fetchTraffic()">2. Fetch Traffic Data</button>
+  
+  <h2>Response:</h2>
+  <pre id="output">Click buttons above to test...</pre>
+  
+  <div id="analysis"></div>
+
+  <script>
+    let token = null;
+
+    async function login() {
+      try {
+        const response = await fetch('http://localhost:3001/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'admin', password: 'admin' })
+        });
+        
+        const data = await response.json();
+        token = data.token;
+        
+        document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+        console.log('Login successful, token:', token);
+      } catch (error) {
+        document.getElementById('output').textContent = 'Error: ' + error.message;
+      }
+    }
+
+    async function fetchTraffic() {
+      if (!token) {
+        document.getElementById('output').textContent = 'Please login first!';
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:3001/get-package-counts', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        const data = await response.json();
+        
+        document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+        
+        // Analyze the data
+        if (data.ports) {
+          const switch0Ports = data.ports.filter(p => p.switch === 0);
+          const switch1Ports = data.ports.filter(p => p.switch === 1);
+          
+          const analysis = `
+            <h2>Analysis:</h2>
+            <div class="switch-section">
+              <h3>Switch 0</h3>
+              <p>Total ports: ${switch0Ports.length}</p>
+              <p>Ports: ${switch0Ports.map(p => p.port).join(', ')}</p>
+            </div>
+            <div class="switch-section">
+              <h3>Switch 1</h3>
+              <p>Total ports: ${switch1Ports.length}</p>
+              <p>Ports: ${switch1Ports.map(p => p.port).join(', ')}</p>
+            </div>
+            <p><strong>Total ports in response: ${data.ports.length}</strong></p>
+          `;
+          
+          document.getElementById('analysis').innerHTML = analysis;
+        }
+      } catch (error) {
+        document.getElementById('output').textContent = 'Error: ' + error.message;
+      }
+    }
+  </script>
+</body>
+</html>

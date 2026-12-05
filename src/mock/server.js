@@ -5,7 +5,10 @@ const app = express();
 const PORT = Number(process.env.MOCK_API_PORT) || 3001;
 const apiPrefixes = ['', '/api'];
 
-app.use(cors());
+app.use(cors({
+  origin: true,
+  credentials: true
+}));
 app.use(['/upload-file', '/api/upload-file'], express.text({ type: '*/*', limit: '1mb' }));
 app.use(express.json());
 
@@ -86,7 +89,7 @@ let signals = [
   { signal: 1, name: 'signal1', WIRE: 'DI1', status: true, 'OPEN-TIME': 12245, 'CLOSE-TIME': 0, 'OPEN-CNT': 0, 'CLOSE-CNT': 0, 'CLEAR-CNT': 12245 },
   { signal: 2, name: 'signal2', WIRE: 'DI2', status: false, 'OPEN-TIME': 47, 'CLOSE-TIME': 500, 'OPEN-CNT': 1, 'CLOSE-CNT': 1, 'CLEAR-CNT': 547 }
 ];
-let monitors = { 1: { in: null, out: null } };
+let monitors = { 0: { in: null, out: null }, 1: { in: null, out: null } };
 let atuEntries = [
   { switch: 1, dbnum: 0, mac: 'ff-ff-ff-ff-ff-ff', dpv: 'ge1,ge2', trunk: '', prior: 0, 'entry-state': 'static' },
   { switch: 1, dbnum: 7, mac: '20-26-01-13-15-10', dpv: 'ge5', trunk: '', prior: 1, 'entry-state': 'static' }
@@ -268,13 +271,20 @@ register('post', 'set-signal-name', 'admin', (req, res) => {
   item.name = data.name;
   return done(res);
 });
-register('get', 'get-monitor-ports', 'user', (req, res) => res.json({ monitor: [{ switch: 1, ports: portNames.map((name) => {
-  const ingress = monitors[1].in; const egress = monitors[1].out;
-  const state = (value) => !value ? '-' : value.monitor === name ? 'M' : value.sources.includes(name) ? 'S' : '-';
-  return { name, ingress: state(ingress), egress: state(egress) };
-}) }] }));
+register('get', 'get-monitor-ports', 'user', (req, res) => res.json({
+  monitor: [0, 1].map((switchNumber) => ({
+    switch: switchNumber,
+    ports: portNames.map((name) => {
+      const { in: ingress, out: egress } = monitors[switchNumber];
+      const state = (value) => !value ? '-' : value.monitor === name ? 'M' : value.sources.includes(name) ? 'S' : '-';
+      return { name, ingress: state(ingress), egress: state(egress) };
+    }),
+  })),
+}));
 const setMonitor = (direction) => (req, res) => {
-  const data = requestData(req); const switchNumber = Number(data.switch) || 1;
+  const data = requestData(req);
+  const requestedSwitch = Number(data.switch);
+  const switchNumber = Number.isInteger(requestedSwitch) ? requestedSwitch : 1;
   if (!monitors[switchNumber]) monitors[switchNumber] = { in: null, out: null };
   if (!data.state) monitors[switchNumber][direction] = null;
   else {
@@ -288,10 +298,30 @@ register('post', 'set-mon-in', 'admin', setMonitor('in'));
 register('post', 'set-mon-out', 'admin', setMonitor('out'));
 register('get', 'get-package-counts', 'user', (req, res) => {
   const timestamp = Date.now();
-  return res.json({ ports: portSettings.map((item, index) => {
+  
+  // Генерируем порты для обоих свичей (switch: 0 и switch: 1)
+  const portsSwitch0 = portSettings.map((item, index) => {
     const maximumRate = portMaximumRate(item.port);
     const incomingRate = dynamicPortRate(timestamp, index, 'incoming');
     const outgoingRate = dynamicPortRate(timestamp, index, 'outgoing');
+
+    return {
+      switch: 0,
+      port: item.port,
+      'loading-in': (incomingRate / maximumRate) * 100,
+      'loading-out': (outgoingRate / maximumRate) * 100,
+      'in-rate': incomingRate,
+      'out-rate': outgoingRate,
+      'in-max': maximumRate,
+      'out-max': maximumRate,
+    };
+  });
+
+  const portsSwitch1 = portSettings.map((item, index) => {
+    const maximumRate = portMaximumRate(item.port);
+    // Смещение для второго свича, чтобы данные отличались
+    const incomingRate = dynamicPortRate(timestamp, index + 100, 'incoming');
+    const outgoingRate = dynamicPortRate(timestamp, index + 100, 'outgoing');
 
     return {
       switch: 1,
@@ -303,9 +333,11 @@ register('get', 'get-package-counts', 'user', (req, res) => {
       'in-max': maximumRate,
       'out-max': maximumRate,
     };
-  }) });
+  });
+
+  return res.json({ ports: [...portsSwitch0, ...portsSwitch1] });
 });
-register('get', 'get-vct-status', 'admin', (req, res) => {
+register('post', 'get-vct-status', 'admin', (req, res) => {
   const port = requestData(req).port;
   return res.json({ cable: portByName(port)?.state ? ['[ A: pins 1-2 ] OK : length = 12m', '[ B: pins 3-6 ] OK : length = 12m'] : ['port is off'] });
 });
@@ -404,13 +436,154 @@ register('get', 'get-pair', 'user', (req, res) => {
   return res.json({ status: Boolean(pair.status), vlan: Number(pair.vlan), mode2: Boolean(pair.mode2), 'rsv-port': rsvPort, 'int-port': intPort, done: true });
 });
 register('get', 'get-pair-status', 'user', (req, res) => res.json({ status: pair.status ? 'Master' : 'Disabled', 'pair-status': pair.status ? 'OK' : '', done: true }));
-const portStatistic = (port, index) => ({ switch: 1, port, 'in-unicast': 123 + index, 'out-unicast': 124 + index, 'in-undersize': 0, 'in-jabber': 0, 'in-broadcast': 258 + index, 'out-broadcast': 259 + index, 'in-fragments': 1, 'in-rx-err': 0, 'in-multicast': 260 + index, 'out-multicast': 261 + index, 'in-oversize': 0, 'in-fcs-err': 0, collisions: 0, uascnt: 12, concnt: 15, ctime: 20, time: 257, vct: port.startsWith('ge') });
-let portStatistics = portNames.map(portStatistic);
-register('get', 'get-ports-stat', 'user', (req, res) => res.json({ ports: clone(portStatistics) }));
+const portStatistic = (port, index, switchNum = 1) => {
+  const timestamp = Date.now();
+  const baseValue = Math.floor(timestamp / 100) + index * 1000 + switchNum * 10000;
+  return {
+    switch: switchNum,
+    port,
+    'in-unicast': baseValue + Math.floor(Math.random() * 500),
+    'out-unicast': baseValue + 100 + Math.floor(Math.random() * 500),
+    'in-broadcast': Math.floor(baseValue / 10) + Math.floor(Math.random() * 100),
+    'out-broadcast': Math.floor(baseValue / 10) + 50 + Math.floor(Math.random() * 100),
+    'in-multicast': Math.floor(baseValue / 20) + Math.floor(Math.random() * 50),
+    'out-multicast': Math.floor(baseValue / 20) + 25 + Math.floor(Math.random() * 50),
+    'in-undersize': Math.floor(Math.random() * 3),
+    'in-oversize': Math.floor(Math.random() * 2),
+    'in-jabber': Math.floor(Math.random() * 2),
+    'in-fragments': Math.floor(Math.random() * 5),
+    'in-fcs-err': Math.floor(Math.random() * 3),
+    'in-rx-err': Math.floor(Math.random() * 2),
+    collisions: Math.floor(Math.random() * 4),
+    uascnt: 12 + Math.floor(Math.random() * 10),
+    concnt: 15 + Math.floor(Math.random() * 10),
+    ctime: 20 + Math.floor(Math.random() * 100),
+    time: Math.floor(timestamp / 1000),
+    vct: port.startsWith('ge')
+  };
+};
+// Создаём статистику для двух коммутаторов
+let portStatistics = [
+  ...portNames.map((port, index) => portStatistic(port, index, 0)),
+  ...portNames.map((port, index) => portStatistic(port, index, 1))
+];
+register('get', 'get-ports-stat', 'user', (req, res) => {
+  // Обновляем статистику при каждом запросе для динамики
+  portStatistics = [
+    ...portNames.map((port, index) => portStatistic(port, index, 0)),
+    ...portNames.map((port, index) => portStatistic(port, index, 1))
+  ];
+  return res.json({ ports: clone(portStatistics) });
+});
 register('post', 'clear-ports-stat', 'admin', (req, res) => {
   const selection = String(requestData(req).ports || '');
   const chosenPorts = selection === 'all' ? portNames : selection === 'dsl' ? [] : selection.split(',').map((item) => item.trim());
-  portStatistics = portStatistics.map((entry, index) => chosenPorts.includes(entry.port) ? portStatistic(entry.port, index) : entry);
+  portStatistics = portStatistics.map((entry) => {
+    if (chosenPorts.includes(entry.port)) {
+      // Сброс на начальные значения
+      return {
+        switch: entry.switch,
+        port: entry.port,
+        'in-unicast': 0,
+        'out-unicast': 0,
+        'in-broadcast': 0,
+        'out-broadcast': 0,
+        'in-multicast': 0,
+        'out-multicast': 0,
+        'in-undersize': 0,
+        'in-oversize': 0,
+        'in-jabber': 0,
+        'in-fragments': 0,
+        'in-fcs-err': 0,
+        'in-rx-err': 0,
+        collisions: 0,
+        uascnt: 0,
+        concnt: 0,
+        ctime: 0,
+        time: Math.floor(Date.now() / 1000),
+        vct: entry.port.startsWith('ge')
+      };
+    }
+    return entry;
+  });
+  return done(res);
+});
+
+// 60. DSL ports information
+const dslPortData = (port, index) => {
+  const operStatuses = ['up', 'down', 'train', 'idle'];
+  const lineProfiles = ['ADSL2plus', 'VDSL2-17a', 'VDSL2-30a', 'SHDSL'];
+  const isUp = index < 6; // первые 6 портов "up"
+  
+  return {
+    port,
+    'oper-stat': operStatuses[isUp ? 0 : Math.floor(Math.random() * operStatuses.length)],
+    'admin-stat': 'enabled',
+    'line-profile': lineProfiles[Math.floor(Math.random() * lineProfiles.length)],
+    'us-rate': isUp ? 10240 + Math.floor(Math.random() * 5000) : 0,
+    'ds-rate': isUp ? 51200 + Math.floor(Math.random() * 20000) : 0,
+    'us-max': 20480,
+    'ds-max': 102400,
+    snr: isUp ? 15 + Math.floor(Math.random() * 15) : 0,
+    attn: isUp ? 10 + Math.floor(Math.random() * 20) : 0,
+    'output-power': isUp ? 10 + Math.floor(Math.random() * 5) : 0,
+    es: Math.floor(Math.random() * 100),
+    ses: Math.floor(Math.random() * 10),
+    uas: Math.floor(Math.random() * 5),
+    crc: Math.floor(Math.random() * 50),
+    fec: Math.floor(Math.random() * 200),
+  };
+};
+
+const dslPortNames = ['dsl1', 'dsl2', 'dsl3', 'dsl4', 'dsl5', 'dsl6', 'dsl7', 'dsl8'];
+register('get', 'get-dslports', 'user', (req, res) => {
+  const dslPorts = dslPortNames.map((port, index) => dslPortData(port, index));
+  return res.json({ ports: dslPorts });
+});
+
+// 61. DSL ports statistics
+const dslPortStatistic = (index) => {
+  const timestamp = Date.now();
+  const baseValue = 100 + index * 10;
+  
+  return {
+    concnt: String(baseValue + Math.floor(Math.random() * 50)),
+    ctime: String(baseValue + 20 + Math.floor(Math.random() * 100)),
+    uascnt: String(baseValue + 5 + Math.floor(Math.random() * 15)),
+    time: String(Math.floor(timestamp / 1000)),
+    cvcnt: String(baseValue + 15 + Math.floor(Math.random() * 30)),
+    escnt: String(baseValue + Math.floor(Math.random() * 25)),
+    sescnt: String(baseValue + 2 + Math.floor(Math.random() * 10)),
+    loswscnt: String(baseValue + 3 + Math.floor(Math.random() * 12)),
+  };
+};
+
+let dslPortStatistics = Array.from({ length: 10 }, (_, index) => dslPortStatistic(index));
+
+register('get', 'get-dslports-stat', 'user', (req, res) => res.json({ ports: clone(dslPortStatistics) }));
+
+register('post', 'clear-dslports-stat', 'admin', (req, res) => {
+  const selection = String(requestData(req).ports || '');
+  const indexesToClear = selection === 'all-dsl' 
+    ? Array.from({ length: 10 }, (_, i) => i)
+    : selection.split(',').map((item) => parseInt(item.trim(), 10)).filter((n) => !isNaN(n) && n >= 0 && n < 10);
+  
+  dslPortStatistics = dslPortStatistics.map((entry, index) => {
+    if (indexesToClear.includes(index)) {
+      // Сброс на начальные значения (нулевые строки)
+      return {
+        concnt: '0',
+        ctime: '0',
+        uascnt: '0',
+        time: String(Math.floor(Date.now() / 1000)),
+        cvcnt: '0',
+        escnt: '0',
+        sescnt: '0',
+        loswscnt: '0',
+      };
+    }
+    return entry;
+  });
   return done(res);
 });
 

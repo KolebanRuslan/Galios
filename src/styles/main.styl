@@ -83,16 +83,16 @@ html, body
   to
     opacity 0
 
-.login-container
+.login-card
   background white
   padding $spacing-xl
   border-radius 8px
   box-shadow 0 4px 6px rgba(0, 0, 0, 0.1)
-  width 400px
-  max-width 90%
+  width 100%
+  max-width 350px
   animation auth-card-appear 0.5s 0.08s cubic-bezier(.2, .8, .2, 1) both
 
-.is-leaving .login-container
+.is-leaving .login-card
   animation auth-card-leave 0.28s ease-in both
 
 @keyframes auth-card-appear
@@ -465,12 +465,20 @@ html, body
       outline 2px solid $primary-color
       outline-offset -2px
 
+// Port traffic section
+.port-traffic-section
+  h2
+    margin-top $spacing-xl
+    margin-bottom $spacing-lg
+
 .port-traffic-chart
   margin-top $spacing-lg
   padding $spacing-lg
   background white
   border 1px solid $gray-300
   border-radius $border-radius-lg
+  &:first-of-type
+    margin-top 0
 
 .port-traffic-chart__header
   display flex
@@ -717,6 +725,7 @@ table
   width 100%
   border-collapse collapse
   background white
+  table-layout auto
   thead
     background $gray-100
     th
@@ -725,6 +734,7 @@ table
       font-weight 500
       color $gray-700
       border-bottom 2px solid $gray-300
+      white-space nowrap
   tbody
     tr
       border-bottom 1px solid $gray-200
@@ -733,6 +743,7 @@ table
     td
       padding $spacing-sm $spacing-md
       color $gray-800
+      white-space nowrap
 
 // Status badges
 .status-badge
@@ -863,7 +874,8 @@ table
   border 1px solid $gray-300
   border-radius $border-radius
   table
-    min-width 620px
+    width max-content
+    min-width 100%
   tbody tr
     cursor pointer
     &.is-admin td:first-child
@@ -1057,3 +1069,843 @@ dl
   border-left 3px solid $primary-color
   h4
     margin 0 0 $spacing-sm
+
+// Ports statistics section
+.ports-stat-section
+  h2
+    margin-top $spacing-xl
+    margin-bottom $spacing-lg
+
+.ports-stat-section-header
+  display flex
+  align-items center
+  justify-content space-between
+  gap $spacing-md
+  margin-top $spacing-xl
+  margin-bottom $spacing-lg
+  h2
+    margin 0
+
+.ports-stat-switch-block
+  margin-bottom $spacing-xl
+  &:last-of-type
+    margin-bottom $spacing-lg
+
+.ports-stat-switch-header
+  display flex
+  align-items center
+  justify-content space-between
+  margin-bottom $spacing-md
+  gap $spacing-md
+  h3
+    margin 0
+    font-size $font-size-xl
+    color $gray-800
+    font-weight 600
+
+.ports-stat-actions
+  display flex
+  gap $spacing-sm
+  .button
+    white-space nowrap
+
+.button
+  padding $spacing-sm $spacing-md
+  border none
+  border-radius 4px
+  font-size $font-size-base
+  cursor pointer
+  transition all 0.2s
+  &:disabled
+    opacity 0.6
+    cursor not-allowed
+
+.button-secondary
+  background $gray-600
+  color white
+  &:hover:not(:disabled)
+    background $gray-700
+
+.ports-stat-table-wrapper
+  overflow-x auto
+  margin-bottom $spacing-lg
+  border 1px solid $gray-300
+  border-radius $border-radius
+
+.ports-stat-table
+  width max-content
+  min-width 100%
+  border-collapse collapse
+  background white
+  thead
+    background $gray-100
+    th
+      padding $spacing-sm $spacing-md
+      text-align left
+      font-weight 500
+      color $gray-700
+      border-bottom 2px solid $gray-300
+      white-space nowrap
+  tbody
+    tr
+      border-bottom 1px solid $gray-200
+      &:hover
+        background $gray-50
+      &.is-selected
+        background lighten($primary-color, 92%)
+    td
+      padding $spacing-sm $spacing-md
+      color $gray-800
+      text-align left
+  tfoot
+    background $gray-50
+    td
+      padding $spacing-sm $spacing-md
+      border-top 1px solid $gray-300
+
+.ports-stat-table__checkbox-cell
+  width 40px
+  min-width 40px
+  text-align center
+  padding-left $spacing-sm
+  padding-right $spacing-sm
+  input[type="checkbox"]
+    cursor pointer
+
+.ports-stat-table__port-name
+  font-weight 600
+  color $primary-dark
+  min-width 80px
+
+.ports-stat-info
+  background $gray-50
+  padding $spacing-md
+  border 1px solid $gray-300
+  border-radius $border-radius
+  p
+    margin 0 0 $spacing-sm
+    color $gray-700
+    strong
+      color $gray-900
+  ul
+    margin $spacing-sm 0
+    padding-left $spacing-lg
+    color $gray-700
+    li
+      margin-bottom $spacing-xs
+      strong
+        color $gray-800
+
+.ports-stat-note
+  margin-top $spacing-md
+  padding-top $spacing-md
+  border-top 1px solid $gray-300
+  font-style italic
+  color $gray-600
+
+@media (max-width: 1100px)
+  .ports-stat-switch-header
+    flex-direction column
+    align-items stretch
+  .ports-stat-actions
+    flex-direction column
+    .button
+      width 100%
+
+// Monitors section
+.monitors-section
+  h2
+    margin-top $spacing-xl
+    margin-bottom $spacing-lg
+
+.monitors-section-header
+  display flex
+  align-items center
+  justify-content space-between
+  gap $spacing-md
+  margin-top $spacing-xl
+  margin-bottom $spacing-lg
+  h2
+    margin 0
+
+.monitors-actions
+  display flex
+  gap $spacing-sm
+  .button
+    white-space nowrap
+
+.monitors-switch
+  margin-bottom $spacing-lg
+
+.monitors-switch-header
+  display flex
+  align-items center
+  justify-content space-between
+  gap $spacing-md
+  margin-bottom $spacing-sm
+
+.monitors-switch__title
+  margin 0
+
+.monitors-table-wrapper
+  overflow-x auto
+  margin-bottom $spacing-lg
+  border 1px solid $gray-300
+  border-radius $border-radius
+
+.monitors-table
+  width max-content
+  min-width 100%
+  border-collapse collapse
+  table-layout fixed
+  background white
+  thead
+    background $gray-100
+    th
+      padding $spacing-sm $spacing-md
+      text-align left
+      font-weight 500
+      color $gray-700
+      border-bottom 2px solid $gray-300
+      white-space nowrap
+  tbody
+    tr
+      border-bottom 1px solid $gray-200
+      &:hover
+        background $gray-50
+    td
+      padding $spacing-sm $spacing-md
+      color $gray-800
+      text-align left
+
+.monitors-table__port-column
+  width 140px
+
+.monitors-table__ingress-column
+  width 280px
+
+.monitors-table__port-name
+  font-weight 600
+  color $primary-dark
+  min-width 100px
+
+.monitors-table__state
+  text-align center
+  width 1%
+
+.monitors-table__action
+  text-align left
+  padding-left 16px
+  width 1%
+  .button
+    margin $spacing-xs 0
+    white-space nowrap
+
+.monitor-state
+  display inline-block
+  padding 4px 12px
+  border-radius 12px
+  font-size $font-size-sm
+  font-weight 500
+  &.monitor-state--monitor
+    background lighten($success-color, 85%)
+    color $success-color
+  &.monitor-state--source
+    background lighten($info-color, 85%)
+    color $info-color
+  &.monitor-state--none
+    background $gray-100
+    color $gray-500
+
+.monitors-info
+  background $gray-50
+  padding $spacing-md
+  border 1px solid $gray-300
+  border-radius $border-radius
+  margin-bottom $spacing-md
+  p
+    margin 0 0 $spacing-sm
+    color $gray-700
+    strong
+      color $gray-900
+  ul
+    margin $spacing-sm 0
+    padding-left $spacing-lg
+    color $gray-700
+    li
+      margin-bottom $spacing-xs
+      strong
+        color $gray-800
+
+.monitors-note
+  margin-top $spacing-md
+  padding-top $spacing-md
+  border-top 1px solid $gray-300
+  font-style italic
+  color $gray-600
+
+.modal-overlay
+  position fixed
+  top 0
+  left 0
+  right 0
+  bottom 0
+  background rgba(0, 0, 0, 0.5)
+  display flex
+  align-items center
+  justify-content center
+  z-index 1000
+
+.modal-content
+  background white
+  border-radius 8px
+  box-shadow 0 4px 20px rgba(0, 0, 0, 0.15)
+  width 90%
+  max-width 600px
+  max-height 90vh
+  display flex
+  flex-direction column
+
+.modal-header
+  display flex
+  align-items center
+  justify-content space-between
+  padding $spacing-lg
+  border-bottom 1px solid $gray-300
+  h3
+    margin 0
+    font-size $font-size-xl
+    color $gray-900
+
+.modal-close-button
+  background none
+  border none
+  font-size 32px
+  line-height 1
+  color $gray-500
+  cursor pointer
+  padding 0
+  width 32px
+  height 32px
+  display flex
+  align-items center
+  justify-content center
+  transition color 0.2s
+  &:hover
+    color $gray-700
+
+.modal-body
+  padding $spacing-lg
+  overflow-y auto
+
+.modal-footer
+  display flex
+  justify-content flex-end
+  gap $spacing-sm
+  padding $spacing-lg
+  border-top 1px solid $gray-300
+
+.form-group
+  margin-bottom $spacing-lg
+  label
+    display block
+    margin-bottom $spacing-xs
+    font-weight 500
+    color $gray-700
+
+.form-select
+  width 100%
+  padding $spacing-sm
+  border 1px solid $gray-300
+  border-radius 4px
+  font-size $font-size-base
+  color $gray-900
+  background white
+  cursor pointer
+  transition border-color 0.2s
+  &:focus
+    outline none
+    border-color $primary-color
+
+.checkbox-group
+  display flex
+  flex-direction column
+  gap $spacing-xs
+
+.checkbox-label
+  display flex
+  align-items center
+  gap $spacing-xs
+  padding $spacing-xs
+  cursor pointer
+  transition background 0.2s
+  border-radius 4px
+  &:hover
+    background $gray-50
+  input[type="checkbox"]
+    cursor pointer
+  span
+    color $gray-800
+
+@media (max-width: 1100px)
+  .monitors-section-header,
+  .monitors-switch-header
+    flex-direction column
+    align-items stretch
+  .monitors-actions
+    flex-direction column
+    .button
+      width 100%
+
+// DSL Ports Show section
+.dslports-show-section
+  h2
+    margin-top $spacing-xl
+    margin-bottom $spacing-lg
+
+.dslports-show-header
+  display flex
+  align-items center
+  justify-content space-between
+  gap $spacing-md
+  margin-top $spacing-xl
+  margin-bottom $spacing-lg
+  h2
+    margin 0
+
+.dslports-show-table-wrapper
+  overflow-x auto
+  margin-bottom $spacing-lg
+  border 1px solid $gray-300
+  border-radius $border-radius
+
+.dslports-show-table
+  width max-content
+  min-width 100%
+  border-collapse collapse
+  background white
+  thead
+    background $gray-100
+    th
+      padding $spacing-sm $spacing-md
+      text-align left
+      font-weight 500
+      color $gray-700
+      border-bottom 2px solid $gray-300
+      white-space nowrap
+      font-size $font-size-sm
+      &[rowspan="2"]
+        vertical-align middle
+  tbody
+    tr
+      border-bottom 1px solid $gray-200
+      &:hover
+        background $gray-50
+    td
+      padding $spacing-sm $spacing-md
+      color $gray-800
+      text-align left
+      font-size $font-size-sm
+
+.dslports-show-table__port-name
+  font-weight 600
+  color $primary-dark
+  min-width 80px
+
+.dslports-show-table__rate
+  text-align right
+  font-family monospace
+  color $gray-900
+  min-width 90px
+
+.dslports-show-table__rate-max
+  text-align right
+  font-family monospace
+  color $gray-600
+  font-size 0.9em
+  min-width 90px
+
+.dslports-status-badge
+  display inline-block
+  padding 4px 8px
+  border-radius 12px
+  font-size $font-size-sm
+  font-weight 500
+  text-transform uppercase
+  letter-spacing 0.5px
+
+.dslports-status-up
+  background lighten($success-color, 85%)
+  color $success-color
+
+.dslports-status-down
+  background lighten($danger-color, 85%)
+  color $danger-color
+
+.dslports-status-train
+  background lighten($warning-color, 85%)
+  color darken($warning-color, 20%)
+
+.dslports-status-idle
+  background $gray-100
+  color $gray-600
+
+.dslports-quality-good
+  color $success-color
+  font-weight 500
+
+.dslports-quality-medium
+  color $warning-color
+  font-weight 500
+
+.dslports-quality-poor
+  color $danger-color
+  font-weight 500
+
+.dslports-show-info
+  background $gray-50
+  padding $spacing-md
+  border 1px solid $gray-300
+  border-radius $border-radius
+  p
+    margin 0 0 $spacing-sm
+    color $gray-700
+    strong
+      color $gray-900
+  ul
+    margin $spacing-sm 0
+    padding-left $spacing-lg
+    color $gray-700
+    li
+      margin-bottom $spacing-xs
+      strong
+        color $gray-800
+
+.dslports-show-note
+  margin-top $spacing-md
+  padding-top $spacing-md
+  border-top 1px solid $gray-300
+  font-style italic
+  color $gray-600
+
+// DSL Ports Stat section
+.dslports-stat-section
+  h2
+    margin-top $spacing-xl
+    margin-bottom $spacing-lg
+
+.dslports-stat-header
+  display flex
+  align-items center
+  justify-content space-between
+  gap $spacing-md
+  margin-top $spacing-xl
+  margin-bottom $spacing-lg
+  h2
+    margin 0
+
+.dslports-stat-actions
+  display flex
+  gap $spacing-sm
+
+.dslports-stat-table-wrapper
+  overflow-x auto
+  margin-bottom $spacing-lg
+  border 1px solid $gray-300
+  border-radius $border-radius
+
+.dslports-stat-table
+  width max-content
+  min-width 100%
+  border-collapse collapse
+  background white
+  thead
+    background $gray-100
+    th
+      padding $spacing-sm $spacing-md
+      text-align left
+      font-weight 500
+      color $gray-700
+      border-bottom 2px solid $gray-300
+      white-space nowrap
+      font-size $font-size-sm
+      &[rowspan="2"]
+        vertical-align middle
+  tbody
+    tr
+      border-bottom 1px solid $gray-200
+      &:hover
+        background $gray-50
+    td
+      padding $spacing-sm $spacing-md
+      color $gray-800
+      text-align left
+      font-size $font-size-sm
+
+.dslports-stat-table__checkbox-col
+  width 40px
+  min-width 40px
+  text-align center
+  padding $spacing-xs $spacing-sm
+  input[type="checkbox"]
+    cursor pointer
+    margin 0
+    width 16px
+    height 16px
+
+.dslports-stat-table__port-name
+  font-weight 600
+  color $primary-dark
+  min-width 70px
+
+.dslports-stat-table__number
+  text-align right
+  font-family monospace
+  color $gray-800
+  font-size $font-size-sm
+  min-width 70px
+
+.dslports-stat-error
+  color $danger-color
+  font-weight 600
+
+.dslports-stat-warning
+  color $warning-color
+  font-weight 500
+
+.dslports-stat-info
+  background $gray-50
+  padding $spacing-md
+  border 1px solid $gray-300
+  border-radius $border-radius
+  p
+    margin 0 0 $spacing-sm
+    color $gray-700
+    strong
+      color $gray-900
+  ul
+    margin $spacing-sm 0
+    padding-left $spacing-lg
+    color $gray-700
+    li
+      margin-bottom $spacing-xs
+      strong
+        color $gray-800
+
+.dslports-stat-note
+  margin-top $spacing-md
+  padding-top $spacing-md
+  border-top 1px solid $gray-300
+  font-style italic
+  color $gray-600
+
+// VCT section
+.vct-section
+  h2
+    margin-top $spacing-xl
+    margin-bottom $spacing-lg
+  .section-description
+    color $gray-700
+    margin-bottom $spacing-lg
+  .section-error
+    color $danger-color
+    padding $spacing-md
+    border 1px solid $danger-light
+    background lighten($danger-color, 95%)
+    border-radius $border-radius
+    margin-bottom $spacing-lg
+
+.vct-controls
+  display flex
+  gap $spacing-lg
+  align-items flex-end
+  margin-bottom $spacing-xl
+  padding $spacing-lg
+  background $gray-50
+  border 1px solid $gray-300
+  border-radius $border-radius
+
+.vct-port-select
+  flex 1
+  max-width 300px
+  label
+    display block
+    margin-bottom $spacing-xs
+    font-weight 500
+    color $gray-700
+  .vct-select
+    width 100%
+    padding $spacing-sm $spacing-md
+    border 1px solid $gray-300
+    border-radius $border-radius
+    font-size $font-size-base
+    background white
+    cursor pointer
+    &:hover
+      border-color $primary-color
+    &:focus
+      outline none
+      border-color $primary-color
+      box-shadow 0 0 0 3px rgba($primary-color, 0.1)
+    &:disabled
+      background $gray-100
+      cursor not-allowed
+
+.vct-actions
+  display flex
+  gap $spacing-sm
+
+.vct-error
+  margin-bottom $spacing-lg
+
+.vct-results
+  background white
+  border 1px solid $gray-300
+  border-radius $border-radius
+  padding $spacing-lg
+  margin-bottom $spacing-lg
+  h3
+    margin-top 0
+    margin-bottom $spacing-sm
+    color $gray-900
+
+.vct-timestamp
+  color $gray-600
+  font-size $font-size-sm
+  margin-bottom $spacing-lg
+
+.vct-status
+  padding $spacing-md
+  border-radius $border-radius
+  margin-bottom $spacing-lg
+  font-size $font-size-base
+  strong
+    display block
+    margin-bottom $spacing-xs
+  &.vct-status-ok
+    background lighten($success-color, 90%)
+    border 1px solid $success-color
+    color darken($success-color, 15%)
+  &.vct-status-issue
+    background lighten($warning-color, 85%)
+    border 1px solid $warning-color
+    color darken($warning-color, 20%)
+  &.vct-status-off
+    background lighten($gray-500, 80%)
+    border 1px solid $gray-400
+    color $gray-700
+  &.vct-status-unknown
+    background $gray-100
+    border 1px solid $gray-400
+    color $gray-700
+
+.vct-pairs-table
+  width 100%
+  border-collapse collapse
+  margin-bottom $spacing-lg
+  thead
+    background $gray-100
+    th
+      padding $spacing-sm $spacing-md
+      text-align left
+      font-weight 500
+      color $gray-700
+      border-bottom 2px solid $gray-300
+  tbody
+    tr
+      border-bottom 1px solid $gray-200
+      &:hover
+        background $gray-50
+      &.pair-ok
+        td:first-child
+          color $success-color
+          font-weight 600
+      &.pair-issue
+        background lighten($warning-color, 93%)
+    td
+      padding $spacing-sm $spacing-md
+      color $gray-800
+
+.status-badge
+  display inline-block
+  padding $spacing-xs $spacing-sm
+  border-radius $border-radius-sm
+  font-size $font-size-sm
+  font-weight 500
+  &.status-ok
+    background lighten($success-color, 85%)
+    color darken($success-color, 15%)
+  &.status-short,
+  &.status-open,
+  &.status-failed
+    background lighten($danger-color, 85%)
+    color $danger-color
+
+.vct-raw-data
+  details
+    margin-top $spacing-md
+    summary
+      cursor pointer
+      color $primary-color
+      font-size $font-size-sm
+      padding $spacing-xs 0
+      user-select none
+      &:hover
+        color $primary-dark
+    pre
+      background $gray-100
+      padding $spacing-md
+      border-radius $border-radius
+      overflow-x auto
+      font-size $font-size-sm
+      margin $spacing-sm 0 0
+
+.vct-placeholder
+  text-align center
+  padding $spacing-xl
+  color $gray-600
+  background $gray-50
+  border 1px dashed $gray-300
+  border-radius $border-radius
+
+// SFP parameters section
+.parameters-sfp
+  h2
+    margin-top $spacing-xl
+    margin-bottom $spacing-lg
+
+// Адаптивные медиа-запросы для таблиц
+@media (max-width: 1400px)
+  .ports-stat-table,
+  .dslports-show-table,
+  .dslports-stat-table,
+  .monitors-table
+    font-size $font-size-sm
+    thead th,
+    tbody td
+      padding $spacing-xs $spacing-sm
+
+@media (max-width: 1024px)
+  .ports-stat-table,
+  .dslports-show-table,
+  .dslports-stat-table,
+  .monitors-table
+    font-size 11px
+    thead th,
+    tbody td
+      padding 6px 8px
+
+@media (max-width: 768px)
+  table
+    font-size $font-size-sm
+  .ports-stat-table-wrapper,
+  .dslports-show-table-wrapper,
+  .dslports-stat-table-wrapper,
+  .monitors-table-wrapper,
+  .users-table,
+  .logs-container
+    // На мобильных устройствах оставляем горизонтальный скролл, но уменьшаем отступы
+    table
+      thead th,
+      tbody td
+        padding $spacing-xs

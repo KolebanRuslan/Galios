@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test DSL Ports API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .controls {
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin-right: 10px;
+            cursor: pointer;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover {
+            background: #0052a3;
+        }
+        #status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            background: #f0f0f0;
+        }
+        .error {
+            background: #fee;
+            color: #c00;
+        }
+        .success {
+            background: #efe;
+            color: #060;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .rate {
+            text-align: right;
+            font-family: monospace;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .status-up { background: #d4edda; color: #155724; }
+        .status-down { background: #f8d7da; color: #721c24; }
+        .status-train { background: #fff3cd; color: #856404; }
+        .status-idle { background: #e2e3e5; color: #6c757d; }
+        .quality-good { color: #28a745; font-weight: bold; }
+        .quality-medium { color: #ffc107; font-weight: bold; }
+        .quality-poor { color: #dc3545; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Test DSL Ports API</h1>
+    
+    <div class="controls">
+        <button onclick="fetchDslPorts()">Загрузить DSL порты</button>
+        <button onclick="clearResults()">Очистить</button>
+    </div>
+    
+    <div id="status"></div>
+    <div id="results"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001';
+
+        function setStatus(message, isError = false) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = isError ? 'error' : 'success';
+        }
+
+        function formatRate(rate) {
+            if (!rate) return '—';
+            if (rate >= 1024) {
+                return `${(rate / 1024).toFixed(2)} Мбит/с`;
+            }
+            return `${rate} Кбит/с`;
+        }
+
+        function getQualityClass(type, value) {
+            if (type === 'snr') {
+                if (value > 20) return 'quality-good';
+                if (value > 10) return 'quality-medium';
+                return 'quality-poor';
+            } else if (type === 'attn') {
+                if (value < 20) return 'quality-good';
+                if (value < 40) return 'quality-medium';
+                return 'quality-poor';
+            }
+            return '';
+        }
+
+        async function fetchDslPorts() {
+            try {
+                setStatus('Загрузка данных DSL портов...');
+                const response = await fetch(`${API_BASE}/get-dslports`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('DSL Ports Data:', data);
+                
+                displayResults(data);
+                setStatus(`✓ Загружено ${data.ports?.length || 0} DSL портов`);
+            } catch (error) {
+                console.error('Error:', error);
+                setStatus(`✗ Ошибка: ${error.message}`, true);
+            }
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (!data.ports || data.ports.length === 0) {
+                resultsDiv.innerHTML = '<p>Нет данных о DSL портах.</p>';
+                return;
+            }
+
+            let html = `
+                <h2>DSL Ports (${data.ports.length})</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Port</th>
+                            <th rowspan="2">Oper Status</th>
+                            <th rowspan="2">Admin Status</th>
+                            <th rowspan="2">Line Profile</th>
+                            <th colspan="4">Rate (Кбит/с)</th>
+                            <th colspan="3">Line Quality</th>
+                            <th colspan="5">Error Counters</th>
+                        </tr>
+                        <tr>
+                            <th>US Rate</th>
+                            <th>DS Rate</th>
+                            <th>US Max</th>
+                            <th>DS Max</th>
+                            <th>SNR (дБ)</th>
+                            <th>Attn (дБ)</th>
+                            <th>Pwr (дБм)</th>
+                            <th>ES</th>
+                            <th>SES</th>
+                            <th>UAS</th>
+                            <th>CRC</th>
+                            <th>FEC</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            data.ports.forEach(port => {
+                const statusClass = `status-${port['oper-stat']}`;
+                const snrClass = getQualityClass('snr', port.snr);
+                const attnClass = getQualityClass('attn', port.attn);
+
+                html += `
+                    <tr>
+                        <td><strong>${port.port}</strong></td>
+                        <td><span class="status-badge ${statusClass}">${port['oper-stat']}</span></td>
+                        <td>${port['admin-stat']}</td>
+                        <td>${port['line-profile']}</td>
+                        <td class="rate">${formatRate(port['us-rate'])}</td>
+                        <td class="rate">${formatRate(port['ds-rate'])}</td>
+                        <td class="rate">${formatRate(port['us-max'])}</td>
+                        <td class="rate">${formatRate(port['ds-max'])}</td>
+                        <td class="${snrClass}">${port.snr || '—'}</td>
+                        <td class="${attnClass}">${port.attn || '—'}</td>
+                        <td>${port['output-power'] || '—'}</td>
+                        <td>${port.es?.toLocaleString() || 0}</td>
+                        <td>${port.ses?.toLocaleString() || 0}</td>
+                        <td>${port.uas?.toLocaleString() || 0}</td>
+                        <td>${port.crc?.toLocaleString() || 0}</td>
+                        <td>${port.fec?.toLocaleString() || 0}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('status').textContent = '';
+            document.getElementById('status').className = '';
+        }
+
+        // Автоматическая загрузка при открытии страницы
+        window.addEventListener('load', () => {
+            fetchDslPorts();
+        });
+    </script>
+</body>
+</html>

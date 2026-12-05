@@ -30,7 +30,10 @@ async function buildProduction() {
   // Copy files to public/
   console.log('  Copying files to public/...');
   writeFileSync('public/main.js', compressed);
-  copyFileSync('dist/index.html', 'public/index.html');
+  const html = readFileSync('dist/index.html', 'utf8')
+    .replace('<script type="module" crossorigin src="/main.js"></script>', '<script type="module" crossorigin id="main-script" src="/main.js"></script><script>document.getElementById("main-script").addEventListener("load",function(){var link=document.createElement("link");link.rel="stylesheet";link.type="text/css";link.href="main.css";document.head.appendChild(link);});</script>')
+    .replace('<link rel="stylesheet" crossorigin href="/main.css">', '');
+  writeFileSync('public/index.html', html);
   copyFileSync('dist/main.css', 'public/main.css');
   copyFileSync('dist/device.png', 'public/device.png');
   

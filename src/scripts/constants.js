@@ -36,14 +36,34 @@ const DSLPORT_MODELS = new Set([
   'EFN70', 'EFN70P', 'EFL33', 'EFL33S', 'EFN33', 'EFC2242',
 ]);
 
-const STATISTICS_MENU_MODELS = {
+// Создаём список для исключения из DSL (все модели кроме EFN52)
+const DSLPORT_EXCLUDED_MODELS = new Set(
+  Array.from(DSLPORT_MODELS).filter(model => model !== 'EFN52')
+);
+
+// Модели, для которых пункты меню НЕ доступны (исключения)
+const STATISTICS_MENU_EXCLUDED_MODELS = {
   monitors: new Set(['EFL33', 'EFL33S']),
-  'dslports-show': DSLPORT_MODELS,
-  'dslports-stat': DSLPORT_MODELS,
-  'sfp-parameters': new Set(['EF70', 'EF70S', 'EF70P', 'EF70T', 'EFN70S', 'EFN70T', 'EFN70', 'EFN70P', 'ECN32', 'ECN032', 'EFN50', 'EFN50K']),
+  'dslports-show': DSLPORT_EXCLUDED_MODELS,
+  'dslports-stat': DSLPORT_EXCLUDED_MODELS,
+};
+
+// Модели, для которых пункты меню доступны (белый список)
+const STATISTICS_MENU_MODELS = {
+  'sfp': new Set(['EF70', 'EF70S', 'EF70P', 'EF70T', 'EFN70S', 'EFN70T', 'EFN70', 'EFN70P', 'ECN32', 'ECN032', 'EFN50', 'EFN50K', 'EFN52']),
+  'sfp-parameters': new Set(['EF70', 'EF70S', 'EF70P', 'EF70T', 'EFN70S', 'EFN70T', 'EFN70', 'EFN70P', 'ECN32', 'ECN032', 'EFN50', 'EFN50K', 'EFN52']),
 };
 
 export const supportsStatisticsMenuItem = (itemId, deviceModel) => {
+  const normalizedModel = String(deviceModel || '').trim().toUpperCase();
+  
+  // Проверяем исключения (чёрный список)
+  const excludedModels = STATISTICS_MENU_EXCLUDED_MODELS[itemId];
+  if (excludedModels && excludedModels.has(normalizedModel)) {
+    return false;
+  }
+  
+  // Проверяем белый список (если есть)
   const supportedModels = STATISTICS_MENU_MODELS[itemId];
-  return !supportedModels || supportedModels.has(String(deviceModel || '').trim().toUpperCase());
+  return !supportedModels || supportedModels.has(normalizedModel);
 };
