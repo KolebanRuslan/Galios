@@ -162,6 +162,10 @@ function App() {
     saveToSession(SECTION_STORAGE_KEY, sectionId);
   };
 
+  const updateDeviceName = (newName) => {
+    setDeviceInfo(prev => prev ? { ...prev, name: newName } : prev);
+  };
+
   // Экран логина
   if (authState !== 'app') {
     return <LoginScreen onLogin={handleLogin} isLeaving={authState === 'leaving'} />;
@@ -193,6 +197,7 @@ function App() {
             sectionId={activeSection}
             deviceInfo={deviceInfo}
             user={user}
+            onDeviceNameUpdate={updateDeviceName}
           />
         </main>
       </div>

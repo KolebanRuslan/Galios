@@ -234,6 +234,11 @@ register('get', 'get-switch-ports', 'user', (req, res) => res.json({
 }));
 register('get', 'get-switches', 'user', (req, res) => res.json({ switches: clone(switches) }));
 register('get', 'get-net', 'user', (req, res) => res.json(clone(network)));
+register('post', 'set-net', 'admin', (req, res) => {
+  const data = requestData(req);
+  network = { ...network, ...data };
+  return done(res);
+});
 register('post', 'set-default', 'admin', (req, res) => {
   const { section = '', port, switch: switchNumber, signal } = requestData(req);
   switch (String(section).toUpperCase()) {

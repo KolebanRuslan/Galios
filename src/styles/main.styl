@@ -972,7 +972,8 @@ table
   input[type="text"],
   input[type="password"],
   input[type="email"],
-  select
+  select,
+  textarea
     width 100%
     padding $spacing-sm
     border 1px solid $gray-300
@@ -984,6 +985,9 @@ table
     &:disabled,
     &[readonly]
       background $gray-100
+    &.error
+      border-color $danger-color
+      background lighten($danger-color, 95%)
   input[type="checkbox"]
     margin-right $spacing-xs
 
@@ -1198,6 +1202,62 @@ dl
         color $gray-800
 
 .ports-stat-note
+  margin-top $spacing-md
+  padding-top $spacing-md
+  border-top 1px solid $gray-300
+  font-style italic
+  color $gray-600
+
+// Config form styles
+.config-form
+  select
+    width auto
+    min-width 120px
+    max-width 200px
+  textarea
+    width 100%
+    padding $spacing-sm
+    border 1px solid $gray-300
+    border-radius 4px
+    font-size $font-size-base
+    font-family inherit
+    resize vertical
+    &:focus
+      outline none
+      border-color $primary-color
+    &:disabled,
+    &[readonly]
+      background $gray-100
+
+// Network section description
+.network-description
+  margin-top $spacing-xl
+  padding $spacing-lg
+  background $gray-50
+  border 1px solid $gray-300
+  border-radius $border-radius
+  p
+    margin 0 0 $spacing-md 0
+    strong
+      color $gray-800
+  ul
+    margin 0 0 $spacing-md 0
+    padding-left $spacing-lg
+    li
+      margin-bottom $spacing-xs
+      strong
+        color $gray-800
+        font-family monospace
+  code
+    padding 2px 6px
+    background $gray-100
+    border 1px solid $gray-300
+    border-radius 3px
+    font-family monospace
+    font-size 0.9em
+    color $primary-color
+
+.network-note
   margin-top $spacing-md
   padding-top $spacing-md
   border-top 1px solid $gray-300
@@ -1945,3 +2005,114 @@ dl
       thead th,
       tbody td
         padding $spacing-xs
+
+// Network section help button and help block
+.section-header-with-help
+  display flex
+  align-items center
+  gap $spacing-md
+  margin-bottom $spacing-lg
+  h2
+    margin 0
+    flex 1
+
+.help-button
+  display flex
+  align-items center
+  justify-content center
+  width 32px
+  height 32px
+  padding 0
+  background $primary-color
+  color white
+  border none
+  border-radius 50%
+  font-size 18px
+  font-weight 700
+  line-height 1
+  cursor pointer
+  transition all 0.2s ease
+  flex-shrink 0
+  &:hover
+    background darken($primary-color, 10%)
+    transform scale(1.08)
+  &:active
+    transform scale(0.96)
+  &:focus-visible
+    outline 2px solid $primary-color
+    outline-offset 2px
+
+.help-block
+  margin-bottom $spacing-lg
+  padding $spacing-lg
+  background lighten($primary-color, 92%)
+  border 1px solid lighten($primary-color, 70%)
+  border-radius $border-radius-lg
+  overflow-x auto
+  animation help-block-appear 0.3s ease-out both
+
+@keyframes help-block-appear
+  from
+    opacity 0
+    transform translateY(-10px)
+  to
+    opacity 1
+    transform translateY(0)
+
+.help-content
+  h3
+    margin 0 0 $spacing-md
+    color $primary-dark
+    font-size $font-size-lg
+  h4
+    margin $spacing-lg 0 $spacing-sm
+    color $gray-800
+    font-size $font-size-base
+    &:first-of-type
+      margin-top 0
+  section
+    margin-bottom $spacing-lg
+    &:last-of-type
+      margin-bottom 0
+  p
+    margin 0 0 $spacing-sm
+    color $gray-700
+    line-height 1.6
+  ul
+    margin $spacing-sm 0
+    padding-left $spacing-lg
+    color $gray-700
+    line-height 1.6
+  li
+    margin-bottom $spacing-xs
+  strong
+    color $gray-900
+  .help-table
+    width 100%
+    max-width 100%
+    margin $spacing-md 0
+    border-collapse collapse
+    font-size $font-size-sm
+    table-layout auto
+    th, td
+      padding $spacing-sm
+      text-align left
+      border 1px solid $gray-300
+      word-wrap break-word
+    th
+      background $gray-100
+      color $gray-900
+      font-weight 600
+    td
+      background white
+      color $gray-700
+      white-space normal
+  .help-note
+    margin-top $spacing-lg
+    padding $spacing-md
+    background white
+    border-left 4px solid $warning-color
+    border-radius $border-radius
+    strong
+      color $warning-color
+

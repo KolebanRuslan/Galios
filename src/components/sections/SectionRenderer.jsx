@@ -25,7 +25,7 @@ const sectionTitles = {
   service: 'Сервис',
 };
 
-function SectionRenderer({ sectionId, deviceInfo, user }) {
+function SectionRenderer({ sectionId, deviceInfo, user, onDeviceNameUpdate }) {
   const SectionComponent = sectionComponents[sectionId];
 
   if (sectionTitles[sectionId]) {
@@ -52,7 +52,11 @@ function SectionRenderer({ sectionId, deviceInfo, user }) {
 
   return (
     <div className="section-container">
-      <SectionComponent deviceInfo={deviceInfo} user={user} />
+      <SectionComponent 
+        deviceInfo={deviceInfo} 
+        user={user} 
+        onDeviceNameUpdate={onDeviceNameUpdate}
+      />
     </div>
   );
 }
