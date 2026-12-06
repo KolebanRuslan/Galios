@@ -386,14 +386,123 @@ register('post', 'save-vtu', 'admin', (req, res) => {
   vtuEntries.push(entry);
   return done(res);
 });
-register('post', 'set-warn-src', 'admin', (req, res) => { const data = requestData(req); if (!data.port) return done(res, false); warningSources[data.port] = data; return done(res); });
+register('post', 'set-warn-src', 'admin', (req, res) => { 
+  const data = requestData(req); 
+  if (!data.port) return done(res, false); 
+  
+  const portIndex = sfpPorts.findIndex(p => p.port === data.port);
+  if (portIndex === -1) {
+    return done(res, false);
+  }
+
+  const sfpPort = sfpPorts[portIndex];
+  
+  // Parse and apply temperature settings
+  if (data.temp !== undefined && sfpPort['SFP_TEMP (C)']) {
+    if (data.temp === 'off' || data.temp === 'sfp') {
+      sfpPort['SFP_TEMP (C)'].mode = data.temp;
+    } else {
+      const [low, high] = data.temp.split(' ');
+      if (low && high) {
+        sfpPort['SFP_TEMP (C)'].mode = 'manual';
+        sfpPort['SFP_TEMP (C)']['warn-low'] = low;
+        sfpPort['SFP_TEMP (C)']['warn-high'] = high;
+      }
+    }
+  }
+  
+  // Parse and apply pin (RX power) settings
+  if (data.pin !== undefined && sfpPort['SFP_POW_RX (dBm)']) {
+    if (data.pin === 'off' || data.pin === 'sfp') {
+      sfpPort['SFP_POW_RX (dBm)'].mode = data.pin;
+    } else {
+      const [low, high] = data.pin.split(' ');
+      if (low && high) {
+        sfpPort['SFP_POW_RX (dBm)'].mode = 'manual';
+        sfpPort['SFP_POW_RX (dBm)']['warn-low'] = low;
+        sfpPort['SFP_POW_RX (dBm)']['warn-high'] = high;
+      }
+    }
+  }
+  
+  // Parse and apply pout (TX power) settings
+  if (data.pout !== undefined && sfpPort['SFP_POW_TX (dBm)']) {
+    if (data.pout === 'off' || data.pout === 'sfp') {
+      sfpPort['SFP_POW_TX (dBm)'].mode = data.pout;
+    } else {
+      const [low, high] = data.pout.split(' ');
+      if (low && high) {
+        sfpPort['SFP_POW_TX (dBm)'].mode = 'manual';
+        sfpPort['SFP_POW_TX (dBm)']['warn-low'] = low;
+        sfpPort['SFP_POW_TX (dBm)']['warn-high'] = high;
+      }
+    }
+  }
+  
+  // Parse and apply bias (current) settings
+  if (data.bias !== undefined && sfpPort['SFP_BIAS (mA)']) {
+    if (data.bias === 'off' || data.bias === 'sfp') {
+      sfpPort['SFP_BIAS (mA)'].mode = data.bias;
+    } else {
+      const [low, high] = data.bias.split(' ');
+      if (low && high) {
+        sfpPort['SFP_BIAS (mA)'].mode = 'manual';
+        sfpPort['SFP_BIAS (mA)']['warn-low'] = low;
+        sfpPort['SFP_BIAS (mA)']['warn-high'] = high;
+      }
+    }
+  }
+  
+  // Parse and apply vin (voltage) settings
+  if (data.vin !== undefined && sfpPort['SFP_VCC (mV)']) {
+    if (data.vin === 'off' || data.vin === 'sfp') {
+      sfpPort['SFP_VCC (mV)'].mode = data.vin;
+    } else {
+      const [low, high] = data.vin.split(' ');
+      if (low && high) {
+        sfpPort['SFP_VCC (mV)'].mode = 'manual';
+        sfpPort['SFP_VCC (mV)']['warn-low'] = low;
+        sfpPort['SFP_VCC (mV)']['warn-high'] = high;
+      }
+    }
+  }
+  
+  return done(res);
+});
 
 // 39-45. SFP, PoE and SHDSL telemetry.
-const sfpMeasurement = (actual, mode = 'sfp') => ({ status: 'OK', actual, 'warn-low': '-20', 'warn-high': '80', mode });
-register('get', 'get-sfp-stat', 'user', (req, res) => res.json({ sfp: [
+const sfpMeasurement = (mode = 'sfp') => {
+  // Generate random value between -30 and 90
+  const randomActual = (Math.random() * 120 - 30).toFixed(1);
+  return { status: 'OK', actual: randomActual, 'warn-low': '-20', 'warn-high': '80', mode };
+};
+
+// Store SFP ports state
+let sfpPorts = [
+  { switch: 0, port: 'sfp6', type: 'SFP_DDM [CISCO S/N:FNS12345678]', state: 'UP', 'SFP_TEMP (C)': sfpMeasurement(), 'SFP_POW_RX (dBm)': sfpMeasurement(), 'SFP_POW_TX (dBm)': sfpMeasurement(), 'SFP_BIAS (mA)': sfpMeasurement('off'), 'SFP_VCC (mV)': { status: 'WARN', actual: (Math.random() * 120 - 30).toFixed(1), 'warn-low': '3135', 'warn-high': '3465', mode: 'off' } },
+  { switch: 0, port: 'sfp7', type: 'SFP', state: 'DOWN' },
   { switch: 1, port: 'sfp6', type: 'SFP', state: 'NO_SFP' },
-  { switch: 1, port: 'sfp7', type: 'SFP_DDM [GIGALINK S/N:MOCK0001]', state: 'UP', 'SFP_TEMP (C)': sfpMeasurement('36'), 'SFP_POW_RX (dBm)': sfpMeasurement('-6.2'), 'SFP_POW_TX (dBm)': sfpMeasurement('-5.9'), 'SFP_BIAS (mA)': sfpMeasurement('19', 'off'), 'SFP_VCC (mV)': sfpMeasurement('3238', 'off') }
-] }));
+  { switch: 1, port: 'sfp7', type: 'SFP_DDM [GIGALINK S/N:MOCK0001]', state: 'UP', 'SFP_TEMP (C)': sfpMeasurement(), 'SFP_POW_RX (dBm)': sfpMeasurement(), 'SFP_POW_TX (dBm)': sfpMeasurement(), 'SFP_BIAS (mA)': sfpMeasurement('off'), 'SFP_VCC (mV)': sfpMeasurement('off') }
+];
+
+const getSfpPorts = () => {
+  // Regenerate actual values for each request (simulate live telemetry)
+  return sfpPorts.map(port => {
+    if (!port['SFP_TEMP (C)']) return port;
+    
+    return {
+      ...port,
+      'SFP_TEMP (C)': { ...port['SFP_TEMP (C)'], actual: (Math.random() * 120 - 30).toFixed(1) },
+      'SFP_POW_RX (dBm)': port['SFP_POW_RX (dBm)'] ? { ...port['SFP_POW_RX (dBm)'], actual: (Math.random() * 120 - 30).toFixed(1) } : undefined,
+      'SFP_POW_TX (dBm)': port['SFP_POW_TX (dBm)'] ? { ...port['SFP_POW_TX (dBm)'], actual: (Math.random() * 120 - 30).toFixed(1) } : undefined,
+      'SFP_BIAS (mA)': port['SFP_BIAS (mA)'] ? { ...port['SFP_BIAS (mA)'], actual: (Math.random() * 120 - 30).toFixed(1) } : undefined,
+      'SFP_VCC (mV)': port['SFP_VCC (mV)'] ? { ...port['SFP_VCC (mV)'], actual: (Math.random() * 120 - 30).toFixed(1) } : undefined
+    };
+  });
+};
+
+register('get', 'get-sfp-stat', 'user', (req, res) => res.json({ sfp: getSfpPorts() }));
+
 register('get', 'get-poe-status', 'user', (req, res) => res.json({ Vin: 47.259, Isum: 0.134, Psum: 6.332, Psw: 2.788, Vext: 48.0, Vport: 47.1 }));
 register('get', 'get-poe-port-stat', 'user', (req, res) => res.json({ ports: portSettings.filter((item) => item.port.startsWith('ge')).map((item) => ({
   switch: 1, port: item.port, 'status-a': true, 'mode-a': 'auto', 'DETECT-a': 'VALID', 'CLASS-a': 'CLASS 0', 'Vout-a': '47.207', 'I-a': '0.051', 'P-a': '2.407', 'STATE-a': 'OK',

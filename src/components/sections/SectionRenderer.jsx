@@ -4,6 +4,7 @@ import Network from './Network';
 import Users from './Users';
 import Monitors from './Monitors';
 import DslportsShow from './DslportsShow';
+import SFP from './SFP';
 
 const sectionComponents = {
   statistics: Dashboard,
@@ -12,6 +13,7 @@ const sectionComponents = {
   users: Users,
   monitors: Monitors,
   'dslports-show': DslportsShow,
+  sfp: SFP,
 };
 
 const sectionTitles = {

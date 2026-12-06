@@ -18,18 +18,9 @@ const statisticsMenuItems = (deviceModel) => [
   { id: 'monitors', label: 'Monitors' },
   { id: 'dslports-show', label: 'Dslports show' },
   { id: 'dslports-stat', label: 'Dslports stat' },
-  { id: 'vct', label: 'vct' },
+  { id: 'vct', label: 'vct', requiresAdminPrivilege: true },
   { id: 'sfp', label: 'Параметры SFP' },
 ].filter((item) => supportsStatisticsMenuItem(item.id, deviceModel));
-
-const readStoredStatisticsTab = (menuItems) => {
-  try {
-    const storedTab = window.sessionStorage.getItem(STATISTICS_TAB_STORAGE_KEY);
-    return menuItems.some((item) => item.id === storedTab) ? storedTab : 'stats';
-  } catch {
-    return 'stats';
-  }
-};
 
 const getChartMaximum = (samples) => Math.max(
   1,
@@ -114,8 +105,19 @@ function PortTrafficLineChart({ port, samples }) {
 }
 
 function Dashboard({ deviceInfo, user }) {
-  const availableMenuItems = statisticsMenuItems(deviceInfo?.version);
-  const [activeTab, setActiveTab] = useState(() => readStoredStatisticsTab(availableMenuItems));
+  const isAdmin = user?.['admin-privilege'];
+  const availableMenuItems = statisticsMenuItems(deviceInfo?.version).filter(
+    (item) => !item.requiresAdminPrivilege || isAdmin
+  );
+  const [activeTab, setActiveTab] = useState(() => {
+    // При первой загрузке пытаемся восстановить из sessionStorage
+    try {
+      const storedTab = window.sessionStorage.getItem(STATISTICS_TAB_STORAGE_KEY);
+      return storedTab || 'stats';
+    } catch {
+      return 'stats';
+    }
+  });
   const [portTraffic, setPortTraffic] = useState([]);
   const [portHistories, setPortHistories] = useState({});
   const [openPortIds, setOpenPortIds] = useState([]);
@@ -124,6 +126,7 @@ function Dashboard({ deviceInfo, user }) {
   const [isTrafficLoading, setIsTrafficLoading] = useState(true);
   const [trafficError, setTrafficError] = useState(false);
 
+  // Сохраняем активную вкладку при каждом изменении
   useEffect(() => {
     try {
       window.sessionStorage.setItem(STATISTICS_TAB_STORAGE_KEY, activeTab);
@@ -132,11 +135,17 @@ function Dashboard({ deviceInfo, user }) {
     }
   }, [activeTab]);
 
+  // Валидируем активную вкладку после загрузки deviceInfo
   useEffect(() => {
-    if (!deviceInfo?.version || availableMenuItems.some((item) => item.id === activeTab)) return;
+    // Если deviceInfo еще не загружен, не делаем ничего
+    if (!deviceInfo?.version) return;
+    
+    // Если текущая вкладка доступна в меню, оставляем её
+    if (availableMenuItems.some((item) => item.id === activeTab)) return;
 
+    // Если текущая вкладка недоступна для данного устройства, устанавливаем 'stats'
     setActiveTab('stats');
-  }, [activeTab, deviceInfo?.version]);
+  }, [deviceInfo?.version]);
 
   useEffect(() => {
     if (activeTab !== 'stats') return undefined;
@@ -316,7 +325,7 @@ function Dashboard({ deviceInfo, user }) {
       )}
       {activeTab === 'ports-stat' && <PortsStat user={user} />}
       {activeTab === 'monitors' && <Monitors user={user} />}
-      {activeTab === 'sfp' && <SFP />}
+      {activeTab === 'sfp' && <SFP user={user} />}
       {activeTab === 'dslports-show' && <DslportsShow />}
       {activeTab === 'dslports-stat' && <DslportsStat user={user} />}
       {activeTab === 'vct' && <VCT user={user} />}

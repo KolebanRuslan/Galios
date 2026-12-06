@@ -137,6 +137,7 @@ function App() {
       const authenticatedUser = {
         login: credentials.login,
         privilege: response.privilege,
+        role: response.role || response.privilege,
         'admin-privilege': response.privilege === 'admin',
       };
 

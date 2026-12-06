@@ -125,4 +125,8 @@ export const api = {
 
   // SFP statistics
   getSfpStat: () => request('/get-sfp-stat'),
+  setWarnSrc: (port, params) => request('/set-warn-src', {
+    method: 'POST',
+    body: JSON.stringify({ port, ...params }),
+  }),
 };

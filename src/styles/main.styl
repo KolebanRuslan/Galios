@@ -1095,12 +1095,14 @@ dl
   display flex
   align-items center
   justify-content space-between
-  margin-bottom $spacing-md
+  margin-bottom 20px
+  padding-bottom 10px
+  border-bottom 2px solid #e0e0e0
   gap $spacing-md
   h3
     margin 0
-    font-size $font-size-xl
-    color $gray-800
+    font-size 20px
+    color #2c3e50
     font-weight 600
 
 .ports-stat-actions
@@ -1180,7 +1182,6 @@ dl
 .ports-stat-info
   background $gray-50
   padding $spacing-md
-  border 1px solid $gray-300
   border-radius $border-radius
   p
     margin 0 0 $spacing-sm
@@ -1242,10 +1243,15 @@ dl
   align-items center
   justify-content space-between
   gap $spacing-md
-  margin-bottom $spacing-sm
+  margin-bottom 20px
+  padding-bottom 10px
+  border-bottom 2px solid #e0e0e0
 
 .monitors-switch__title
   margin 0
+  font-size 20px
+  font-weight 600
+  color #2c3e50
 
 .monitors-table-wrapper
   overflow-x auto
@@ -1320,7 +1326,6 @@ dl
 .monitors-info
   background $gray-50
   padding $spacing-md
-  border 1px solid $gray-300
   border-radius $border-radius
   margin-bottom $spacing-md
   p
@@ -1676,7 +1681,6 @@ dl
 .dslports-stat-info
   background $gray-50
   padding $spacing-md
-  border 1px solid $gray-300
   border-radius $border-radius
   p
     margin 0 0 $spacing-sm
@@ -1873,6 +1877,38 @@ dl
   h2
     margin-top $spacing-xl
     margin-bottom $spacing-lg
+
+// SFP status badges
+.sfp-status-badge
+  display inline-block
+  padding 4px 8px
+  border-radius 12px
+  font-size $font-size-sm
+  font-weight 500
+  text-transform uppercase
+  letter-spacing 0.5px
+
+// SFP parameter status badge (matching DSL Ports Show "Oper Status" styling)
+.param-status
+  display inline-block
+  padding 4px 8px
+  border-radius 12px
+  font-size $font-size-sm
+  font-weight 500
+  text-transform uppercase
+  letter-spacing 0.5px
+
+.sfp-status-ok
+  background lighten($success-color, 85%)
+  color $success-color
+
+.sfp-status-warn
+  background lighten($warning-color, 85%)
+  color darken($warning-color, 20%)
+
+.sfp-status-error
+  background lighten($danger-color, 85%)
+  color $danger-color
 
 // Адаптивные медиа-запросы для таблиц
 @media (max-width: 1400px)

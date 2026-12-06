@@ -46,12 +46,12 @@ const STATISTICS_MENU_EXCLUDED_MODELS = {
   monitors: new Set(['EFL33', 'EFL33S']),
   'dslports-show': DSLPORT_EXCLUDED_MODELS,
   'dslports-stat': DSLPORT_EXCLUDED_MODELS,
+  'sfp': new Set(['EF70', 'EF70S', 'EF70P', 'EF70T', 'EFN70S', 'EFN70T', 'EFN70', 'EFN70P', 'ECN32', 'ECN032', 'EFN50', 'EFN50K']),
+  'sfp-parameters': new Set(['EF70', 'EF70S', 'EF70P', 'EF70T', 'EFN70S', 'EFN70T', 'EFN70', 'EFN70P', 'ECN32', 'ECN032', 'EFN50', 'EFN50K']),
 };
 
 // Модели, для которых пункты меню доступны (белый список)
 const STATISTICS_MENU_MODELS = {
-  'sfp': new Set(['EF70', 'EF70S', 'EF70P', 'EF70T', 'EFN70S', 'EFN70T', 'EFN70', 'EFN70P', 'ECN32', 'ECN032', 'EFN50', 'EFN50K', 'EFN52']),
-  'sfp-parameters': new Set(['EF70', 'EF70S', 'EF70P', 'EF70T', 'EFN70S', 'EFN70T', 'EFN70', 'EFN70P', 'ECN32', 'ECN032', 'EFN50', 'EFN50K', 'EFN52']),
 };
 
 export const supportsStatisticsMenuItem = (itemId, deviceModel) => {
