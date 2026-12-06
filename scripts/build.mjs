@@ -5,6 +5,20 @@ import { promisify } from 'util';
 
 const gzipAsync = promisify(gzip);
 
+/**
+ * Convert line endings to Windows format (CRLF)
+ * @param {Buffer|string} content - File content
+ * @returns {Buffer|string} - Content with CRLF line endings
+ */
+function convertToCRLF(content) {
+  if (Buffer.isBuffer(content)) {
+    // For binary content (like gzipped files), skip conversion
+    return content;
+  }
+  // Convert string content: remove all CR first, then convert LF to CRLF
+  return content.replace(/\r/g, '').replace(/\n/g, '\r\n');
+}
+
 async function buildProduction() {
   console.log('🔨 Building production...\n');
   
@@ -30,11 +44,17 @@ async function buildProduction() {
   // Copy files to public/
   console.log('  Copying files to public/...');
   writeFileSync('public/main.js', compressed);
+  
   const html = readFileSync('dist/index.html', 'utf8')
-    .replace('<script type="module" crossorigin src="/main.js"></script>', '<script type="module" crossorigin id="main-script" src="/main.js"></script><script>document.getElementById("main-script").addEventListener("load",function(){var link=document.createElement("link");link.rel="stylesheet";link.type="text/css";link.href="main.css";document.head.appendChild(link);});</script>')
+    .replace('<script type="module" crossorigin src="/main.js"></script>', '<script defer id="main-script" src="main.js"></script><script>document.getElementById("main-script").addEventListener("load",function(){var link=document.createElement("link");link.rel="stylesheet";link.type="text/css";link.href="main.css";document.head.appendChild(link);});</script>')
     .replace('<link rel="stylesheet" crossorigin href="/main.css">', '');
-  writeFileSync('public/index.html', html);
-  copyFileSync('dist/main.css', 'public/main.css');
+  
+  // Convert text files to Windows (CRLF) format
+  console.log('  Converting text files to Windows format (CRLF)...');
+  writeFileSync('public/index.html', convertToCRLF(html), 'utf8');
+  
+  const css = readFileSync('dist/main.css', 'utf8');
+  writeFileSync('public/main.css', convertToCRLF(css), 'utf8');
   copyFileSync('dist/device.png', 'public/device.png');
   
   // Get file sizes
@@ -44,7 +64,7 @@ async function buildProduction() {
   const devicePngSize = devicePngExists ? statSync('public/device.png').size : 0;
   
   console.log('\n✅ Build complete!\n');
-  console.log('Production files in public/:');
+  console.log('Production files in public/ (Windows CRLF format):');
   console.log(`  - index.html       ${(htmlSize / 1024).toFixed(2)} KB`);
   console.log(`  - main.css         ${(cssSize / 1024).toFixed(2)} KB`);
   console.log(`  - main.js          ${(compressedSize / 1024).toFixed(2)} KB (gzipped)`);
