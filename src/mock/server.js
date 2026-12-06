@@ -77,14 +77,24 @@ let network = {
   'ip-gateway': '10.0.0.1', mtu: 1500, snmp: true, community: 'public', trap: false,
   'trap-addr': '', 'trap-auth': false, igmp: false, name: 'EFN52 mock switch'
 };
-let switches = [{
-  switch: 1, model: '88E6131', qmgr: 'fair', 'core-tag': '0x8100', 'use-dtag': false,
-  ip_pri0: '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15',
-  ip_pri1: '16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31',
-  ip_pri2: '32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47',
-  ip_pri3: '48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63',
-  tag_pri0: '1,2', tag_pri1: '0,3', tag_pri2: '4,5', tag_pri3: '6,7'
-}];
+let switches = [
+  {
+    switch: 0, model: '88E6131', qmgr: 'fair', 'core-tag': '0x8100', 'use-dtag': false,
+    ip_pri0: '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15',
+    ip_pri1: '16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31',
+    ip_pri2: '32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47',
+    ip_pri3: '48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63',
+    tag_pri0: '1,2', tag_pri1: '0,3', tag_pri2: '4,5', tag_pri3: '6,7'
+  },
+  {
+    switch: 1, model: '88E6134', qmgr: 'fixed', 'core-tag': '0x8101', 'use-dtag': true,
+    ip_pri0: '0,1,2,3,4,5,6,7,8',
+    ip_pri1: '16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31',
+    ip_pri2: '32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47',
+    ip_pri3: '48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63',
+    tag_pri0: '0,1', tag_pri1: '0,3', tag_pri2: '4,5', tag_pri3: '6,7'
+  }
+];
 let signals = [
   { signal: 1, name: 'signal1', WIRE: 'DI1', status: true, 'OPEN-TIME': 12245, 'CLOSE-TIME': 0, 'OPEN-CNT': 0, 'CLOSE-CNT': 0, 'CLEAR-CNT': 12245 },
   { signal: 2, name: 'signal2', WIRE: 'DI2', status: false, 'OPEN-TIME': 47, 'CLOSE-TIME': 500, 'OPEN-CNT': 1, 'CLOSE-CNT': 1, 'CLEAR-CNT': 547 }
@@ -233,6 +243,24 @@ register('get', 'get-switch-ports', 'user', (req, res) => res.json({
   }))
 }));
 register('get', 'get-switches', 'user', (req, res) => res.json({ switches: clone(switches) }));
+register('post', 'set-switch', 'admin', (req, res) => {
+  const data = requestData(req);
+  const switchIndex = switches.findIndex(s => s.switch === Number(data.switch));
+  if (switchIndex !== -1) {
+    switches[switchIndex] = { ...switches[switchIndex], ...data };
+  }
+  return done(res);
+});
+register('post', 'get-non-empty-atu', 'user', (req, res) => {
+  const data = requestData(req);
+  const switchNumber = Number(data.switch);
+  // Имитация: switch 0 имеет записи в формате строки, switch 1 пустой
+  if (switchNumber === 0) {
+    return res.json({ entries: '0,7' });
+  } else {
+    return res.json({ entries: '' });
+  }
+});
 register('get', 'get-net', 'user', (req, res) => res.json(clone(network)));
 register('post', 'set-net', 'admin', (req, res) => {
   const data = requestData(req);

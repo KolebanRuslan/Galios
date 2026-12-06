@@ -5,11 +5,13 @@ import Users from './Users';
 import Monitors from './Monitors';
 import DslportsShow from './DslportsShow';
 import SFP from './SFP';
+import Switches from './Switches';
 
 const sectionComponents = {
   statistics: Dashboard,
   network: Network,
   'network-ports': Ports,
+  switches: Switches,
   users: Users,
   monitors: Monitors,
   'dslports-show': DslportsShow,
@@ -17,7 +19,6 @@ const sectionComponents = {
 };
 
 const sectionTitles = {
-  switches: 'Свитчи',
   'poe-monitor': 'POE (PSE) и монитор устройства',
   'redundancy-stp': 'Кольца/Резервирование/STP',
   'sensors-signals': 'Датчики/Сигналы',

@@ -129,4 +129,24 @@ export const api = {
     method: 'POST',
     body: JSON.stringify({ port, ...params }),
   }),
+
+  // Switches
+  getSwitches: () => request('/get-switches'),
+  setSwitch: (config) => request('/set-switch', {
+    method: 'POST',
+    body: JSON.stringify(config),
+  }),
+
+  // Общий метод для сброса настроек
+  setDefault: (params) => request('/set-default', {
+    method: 'POST',
+    body: JSON.stringify(params),
+  }),
+
+  // Настройки сети (полная версия)
+  getNet: () => request('/get-net'),
+  setNet: (config) => request('/set-net', {
+    method: 'POST',
+    body: JSON.stringify(config),
+  }),
 };
