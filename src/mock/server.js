@@ -704,8 +704,7 @@ register('post', 'clear-dslports-stat', 'admin', (req, res) => {
 // Compatibility endpoints used by the current SPA prototype.
 const compatibilityPaths = (path) => [path, `/api${path}`];
 app.get(compatibilityPaths('/device/info'), (req, res) => res.json({ name: network.name, model: 'EFN52', serialNumber: 'MOCK S/N:000001', firmwareVersion: '2.0.0', type: 'DeviceTypeA' }));
-app.get(compatibilityPaths('/ports'), (req, res) => res.json(portSettings.map((item, index) => ({ id: index + 1, name: item.port, status: item.link ? 'up' : 'down', speed: item.connection, type: item.type }))));
-app.put(['/ports/:portId', '/api/ports/:portId'], (req, res) => { const item = portSettings[Number(req.params.portId) - 1]; if (!item) return res.status(404).json({}); Object.assign(item, req.body); return res.json(item); });
+// DEPRECATED: /ports endpoint removed, use /get-switch-ports instead
 app.get(compatibilityPaths('/network'), (req, res) => res.json({ ipAddress: network.ip, subnetMask: network['ip-mask'], gateway: network['ip-gateway'], dns: '8.8.8.8' }));
 app.put(compatibilityPaths('/network'), (req, res) => { network = { ...network, ip: req.body.ipAddress || network.ip, 'ip-mask': req.body.subnetMask || network['ip-mask'], 'ip-gateway': req.body.gateway || network['ip-gateway'] }; res.json(network); });
 app.get(compatibilityPaths('/settings'), (req, res) => res.json({ name: network.name }));

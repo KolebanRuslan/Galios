@@ -15,7 +15,7 @@ export const PORT_STATES = {
 export const API_ENDPOINTS = {
   LOGIN: '/login',
   DEVICE_INFO: '/device/info',
-  PORTS: '/ports',
+  PORTS: '/get-switch-ports',
   NETWORK: '/network',
   SETTINGS: '/settings',
 };

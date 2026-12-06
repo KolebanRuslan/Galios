@@ -71,7 +71,7 @@ export const api = {
   },
 
   // Порты
-  getPorts: () => request('/ports'),
+  getPorts: () => request('/get-switch-ports'),
   getPackageCounts: () => request('/get-package-counts'),
   getPortsStat: () => request('/get-ports-stat'),
   clearPortsStat: (ports) => request('/clear-ports-stat', {
